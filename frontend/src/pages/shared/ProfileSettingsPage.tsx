@@ -13,7 +13,7 @@ import { Breadcrumbs } from "@/components/ui/Feedback";
 
 export function ProfileSettingsPage() {
   const queryClient = useQueryClient();
-  const { refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { success, error } = useToast();
   const [devVerifyToken, setDevVerifyToken] = useState<string | null>(null);
 
@@ -71,9 +71,13 @@ export function ProfileSettingsPage() {
 
   const changePwd = useMutation({
     mutationFn: userApi.changePassword,
-    onSuccess: () => {
+    onSuccess: async () => {
       pwdForm.reset();
-      success("Password updated");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["user", "profile"] }),
+        refreshUser(),
+      ]);
+      success("Password updated", "Your account credentials are up to date.");
     },
     onError: (err) => error("Password update failed", extractErrorMessage(err)),
   });
@@ -93,25 +97,36 @@ export function ProfileSettingsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Profile & Account Settings</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Manage contact details, regional preferences, password, and active JWT refresh sessions.
           </p>
         </div>
         {profile && (
           <div className="flex items-center gap-2">
-            <Badge tone="green">{profile.primaryRole}</Badge>
-            <Badge tone={profile.emailVerified ? "green" : "amber"}>
+            <Badge tone="navy">{profile.primaryRole}</Badge>
+            <Badge tone={profile.emailVerified ? "teal" : "amber"}>
               {profile.emailVerified ? "Email Verified" : "Email Unverified"}
             </Badge>
           </div>
         )}
       </div>
 
+      {(profile?.mustChangePassword || user?.mustChangePassword) && (
+        <Card className="border-amber-300 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/30">
+          <div className="text-xs">
+            <p className="font-bold text-amber-950 dark:text-amber-200">Password Rotation Required</p>
+            <p className="text-[#667085] dark:text-[#A9B4C4]">
+              Your account was provisioned with an initial password. Set a new unique password in the Change Password card below.
+            </p>
+          </div>
+        </Card>
+      )}
+
       {profile && !profile.emailVerified && (
         <Card className="flex flex-wrap items-center justify-between gap-3 border-amber-300 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/30">
           <div className="text-xs">
             <p className="font-bold">Verify your email address</p>
-            <p className="text-[#4B6358] dark:text-[#9EB7AB]">
+            <p className="text-[#667085] dark:text-[#A9B4C4]">
               Request a fresh verification token to confirm {profile.email}.
             </p>
             {devVerifyToken && <code className="mt-1 block font-mono">Dev token: {devVerifyToken}</code>}
@@ -132,7 +147,7 @@ export function ProfileSettingsPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="space-y-4 lg:col-span-7">
           <div className="flex items-center gap-2">
-            <UserCircle className="h-5 w-5 text-[#2A8C55]" />
+            <UserCircle className="h-5 w-5 text-[#F18B45]" />
             <h2 className="text-lg font-bold">Personal & Regional Information</h2>
           </div>
           <form onSubmit={profileForm.handleSubmit((v) => saveProfile.mutate(v))} className="space-y-4">
@@ -149,10 +164,8 @@ export function ProfileSettingsPage() {
               <Input label="Country" {...profileForm.register("country")} />
               <Select label="Preferred Language" {...profileForm.register("preferredLanguage")}>
                 <option value="en">English (en)</option>
-                <option value="hi">Hindi (Planned)</option>
-                <option value="pa">Punjabi (Planned)</option>
-                <option value="mr">Marathi (Planned)</option>
-                <option value="ta">Tamil (Planned)</option>
+                <option value="te">Telugu (te)</option>
+                <option value="hi">Hindi (hi)</option>
               </Select>
               <Select label="Currency" {...profileForm.register("preferredCurrency")}>
                 <option value="INR">INR (₹)</option>
@@ -168,7 +181,7 @@ export function ProfileSettingsPage() {
         <div className="space-y-6 lg:col-span-5">
           <Card className="space-y-4">
             <div className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-[#2A8C55]" />
+              <KeyRound className="h-5 w-5 text-[#F18B45]" />
               <h2 className="text-lg font-bold">Change Password</h2>
             </div>
             <form onSubmit={pwdForm.handleSubmit((v) => changePwd.mutate(v))} className="space-y-3">
@@ -194,16 +207,16 @@ export function ProfileSettingsPage() {
           <Card className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-2 font-bold">
-                <ShieldCheck className="h-5 w-5 text-[#2A8C55]" />
+                <ShieldCheck className="h-5 w-5 text-[#F18B45]" />
                 Active Sessions ({sessions?.length ?? 0})
               </span>
             </div>
             <div className="space-y-2">
               {(sessions || []).map((s) => (
-                <div key={s.id} className="flex items-center justify-between rounded-xl border border-[#DCE5DC] p-2.5 text-xs dark:border-[#203D31]">
+                <div key={s.id} className="flex items-center justify-between rounded-xl border border-[#E5E1D8] p-2.5 text-xs dark:border-[#2C415A]">
                   <div className="min-w-0 flex-1 pr-2">
                     <p className="truncate font-semibold">{s.userAgent || "Browser / API Client"}</p>
-                    <p className="text-[#4B6358] dark:text-[#9EB7AB]">
+                    <p className="text-[#667085] dark:text-[#A9B4C4]">
                       IP: {s.ipAddress || "local"} • Started {formatDateTime(s.createdAt)}
                     </p>
                   </div>

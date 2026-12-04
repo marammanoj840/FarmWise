@@ -19,6 +19,9 @@ public class FarmLocationEntity extends BaseAuditEntity {
     @Column(name = "village_or_city", nullable = false, length = 120)
     private String villageOrCity;
 
+    @Column(name = "mandal", length = 120)
+    private String mandal;
+
     @Column(name = "district", nullable = false, length = 120)
     private String district;
 
@@ -118,5 +121,13 @@ public class FarmLocationEntity extends BaseAuditEntity {
 
     public void setClimateZone(String climateZone) {
         this.climateZone = climateZone;
+    }
+
+    public String getMandal() {
+        return mandal;
+    }
+
+    public void setMandal(String mandal) {
+        this.mandal = mandal;
     }
 }

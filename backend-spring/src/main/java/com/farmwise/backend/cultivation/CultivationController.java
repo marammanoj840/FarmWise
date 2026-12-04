@@ -4,12 +4,15 @@ import com.farmwise.backend.common.MessageResponse;
 import com.farmwise.backend.common.PagedResponse;
 import com.farmwise.backend.cultivation.CultivationDtos.ActivityRequest;
 import com.farmwise.backend.cultivation.CultivationDtos.ActivityResponse;
+import com.farmwise.backend.cultivation.CultivationDtos.LaborRecordRequest;
+import com.farmwise.backend.cultivation.CultivationDtos.LaborRecordResponse;
 import com.farmwise.backend.cultivation.CultivationDtos.TaskRequest;
 import com.farmwise.backend.cultivation.CultivationDtos.TaskResponse;
 import com.farmwise.backend.cultivation.CultivationDtos.TaskStatusUpdateRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -81,5 +84,23 @@ public class CultivationController {
     @Operation(summary = "Delete a cultivation task")
     public ResponseEntity<MessageResponse> deleteTask(@PathVariable UUID id) {
         return ResponseEntity.ok(cultivationService.deleteTask(id));
+    }
+
+    @GetMapping("/labor")
+    @Operation(summary = "List farm labor and wage records")
+    public ResponseEntity<List<LaborRecordResponse>> listLabor(@RequestParam(required = false) UUID farmId) {
+        return ResponseEntity.ok(cultivationService.listLaborRecords(farmId));
+    }
+
+    @PostMapping("/labor")
+    @Operation(summary = "Log farm labor hours and wages")
+    public ResponseEntity<LaborRecordResponse> createLabor(@Valid @RequestBody LaborRecordRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(cultivationService.createLaborRecord(request));
+    }
+
+    @DeleteMapping("/labor/{id}")
+    @Operation(summary = "Delete a farm labor record")
+    public ResponseEntity<MessageResponse> deleteLabor(@PathVariable UUID id) {
+        return ResponseEntity.ok(cultivationService.deleteLaborRecord(id));
     }
 }

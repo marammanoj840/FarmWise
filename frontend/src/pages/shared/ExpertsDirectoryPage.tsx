@@ -81,7 +81,7 @@ export function ExpertsDirectoryPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Agricultural Expert Directory</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Connect with agronomists and specialists. Verification badges appear only after Admin review.
           </p>
         </div>
@@ -89,13 +89,13 @@ export function ExpertsDirectoryPage() {
 
       <Card className="flex flex-wrap items-center gap-4">
         <div className="relative min-w-60 flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#6B8277]" />
+          <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#667085]" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by specialization (e.g., Soil, Wheat, Cotton)..."
-            className="min-h-11 w-full rounded-xl border border-[#C9D6CA] bg-white pl-10 pr-4 text-sm dark:border-[#244337] dark:bg-[#0D1E17]"
+            className="min-h-11 w-full rounded-xl border border-[#E5E1D8] bg-white pl-10 pr-4 text-sm dark:border-[#2C415A] dark:bg-[#0F1B2B]"
           />
         </div>
         <label className="inline-flex items-center gap-2 text-sm font-medium">
@@ -103,7 +103,7 @@ export function ExpertsDirectoryPage() {
             type="checkbox"
             checked={verifiedOnly}
             onChange={(e) => setVerifiedOnly(e.target.checked)}
-            className="h-4 w-4 accent-[#10402E]"
+            className="h-4 w-4 accent-[#17283D]"
           />
           Verified Experts Only
         </label>
@@ -116,7 +116,7 @@ export function ExpertsDirectoryPage() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-bold">{e.fullName}</h2>
-                  <p className="text-xs font-medium text-[#2A8C55] dark:text-[#4FD085]">{e.headline}</p>
+                  <p className="text-xs font-medium text-[#F18B45] dark:text-[#F18B45]">{e.headline}</p>
                 </div>
                 {e.verified ? (
                   <Badge tone="green">
@@ -128,18 +128,18 @@ export function ExpertsDirectoryPage() {
                   </Badge>
                 )}
               </div>
-              <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+              <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
                 <strong>Specializations:</strong> {e.specializations}
               </p>
-              <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+              <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
                 {e.qualifications ? `${e.qualifications} • ` : ""}
                 {e.experienceYears} yrs exp • {e.languages}
                 {e.city ? ` • ${e.city}, ${e.state}` : ""}
               </p>
-              {e.bio && <p className="text-xs leading-relaxed text-[#4B6358] dark:text-[#9EB7AB]">{e.bio}</p>}
+              {e.bio && <p className="text-xs leading-relaxed text-[#667085] dark:text-[#A9B4C4]">{e.bio}</p>}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E9EFE9] pt-3 dark:border-[#1D392E]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E1D8] pt-3 dark:border-[#2C415A]">
               <span className="text-sm font-bold">
                 Fee: {e.consultationFeeInr > 0 ? formatCurrencyINR(e.consultationFeeInr) : "Free"}
               </span>
@@ -161,17 +161,17 @@ export function ExpertsDirectoryPage() {
         <Card className="space-y-3">
           <h2 className="text-lg font-bold">My Consultation History</h2>
           {(consultations || []).map((c) => (
-            <div key={c.id} className="rounded-xl border border-[#DCE5DC] p-3.5 text-xs dark:border-[#203D31]">
+            <div key={c.id} className="rounded-xl border border-[#E5E1D8] p-3.5 text-xs dark:border-[#2C415A]">
               <div className="flex items-center justify-between">
                 <span className="font-bold">{c.topic}</span>
                 <Badge tone={c.status === "ANSWERED" ? "green" : "amber"}>{c.status}</Badge>
               </div>
-              <p className="mt-1 text-[#4B6358] dark:text-[#9EB7AB]">
+              <p className="mt-1 text-[#667085] dark:text-[#A9B4C4]">
                 Expert: {c.expertName} ({c.expertVerified ? "Verified" : "Pending Verification"})
               </p>
               <p className="mt-1.5">{c.question}</p>
               {c.expertResponse && (
-                <div className="mt-2 rounded-lg bg-[#EEF3EE] p-2.5 dark:bg-[#152B22]">
+                <div className="mt-2 rounded-lg bg-[#F5F1E8] p-2.5 dark:bg-[#263B53]">
                   <strong>Expert Advice:</strong> {c.expertResponse}
                 </div>
               )}
@@ -182,10 +182,10 @@ export function ExpertsDirectoryPage() {
         <Card className="space-y-3">
           <h2 className="text-lg font-bold">Scheduled Advisory Appointments</h2>
           {(appointments || []).map((a) => (
-            <div key={a.id} className="flex items-center justify-between rounded-xl border border-[#DCE5DC] p-3.5 text-xs dark:border-[#203D31]">
+            <div key={a.id} className="flex items-center justify-between rounded-xl border border-[#E5E1D8] p-3.5 text-xs dark:border-[#2C415A]">
               <div>
                 <p className="font-bold">{a.expertName}</p>
-                <p className="mt-0.5 inline-flex items-center gap-1 text-[#4B6358] dark:text-[#9EB7AB]">
+                <p className="mt-0.5 inline-flex items-center gap-1 text-[#667085] dark:text-[#A9B4C4]">
                   <Clock className="h-3 w-3" /> {formatDateTime(a.scheduledStart)} • {a.meetingMode}
                 </p>
               </div>

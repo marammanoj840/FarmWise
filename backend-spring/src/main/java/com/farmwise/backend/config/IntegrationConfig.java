@@ -218,6 +218,7 @@ public class IntegrationConfig {
             private String provider = "unconfigured";
             private String keyId = "";
             private String keySecret = "";
+            private String webhookSecret = "";
 
             public String getProvider() {
                 return provider;
@@ -241,6 +242,14 @@ public class IntegrationConfig {
 
             public void setKeySecret(String keySecret) {
                 this.keySecret = keySecret;
+            }
+
+            public String getWebhookSecret() {
+                return webhookSecret;
+            }
+
+            public void setWebhookSecret(String webhookSecret) {
+                this.webhookSecret = webhookSecret;
             }
 
             public boolean isConfigured() {

@@ -149,7 +149,7 @@ export function FarmsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Farm Management</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Manage multiple agricultural holdings, soil profiles, irrigation setups, and locations.
           </p>
         </div>
@@ -159,7 +159,7 @@ export function FarmsPage() {
       </div>
 
       <div className="relative max-w-sm">
-        <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#6B8277]" />
+        <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#667085]" />
         <input
           type="search"
           value={search}
@@ -168,7 +168,7 @@ export function FarmsPage() {
             setPage(0);
           }}
           placeholder="Search farms by name..."
-          className="min-h-11 w-full rounded-xl border border-[#C9D6CA] bg-white pl-10 pr-4 text-sm focus:border-[#2A8C55] focus:outline-none dark:border-[#244337] dark:bg-[#0D1E17]"
+          className="min-h-11 w-full rounded-xl border border-[#E5E1D8] bg-white pl-10 pr-4 text-sm focus:border-[#F18B45] focus:outline-none dark:border-[#2C415A] dark:bg-[#0F1B2B]"
         />
       </div>
 
@@ -196,7 +196,7 @@ export function FarmsPage() {
                       {farm.landArea} {farm.areaUnit}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+                  <p className="mt-1 text-xs text-[#667085] dark:text-[#A9B4C4]">
                     {farm.location?.villageOrCity}, {farm.location?.district}, {farm.location?.state}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2 text-xs">
@@ -204,11 +204,11 @@ export function FarmsPage() {
                     <Badge tone="blue">Irrigation: {farm.irrigationType}</Badge>
                   </div>
                   {farm.description && (
-                    <p className="mt-3 line-clamp-2 text-xs text-[#4B6358] dark:text-[#9EB7AB]">{farm.description}</p>
+                    <p className="mt-3 line-clamp-2 text-xs text-[#667085] dark:text-[#A9B4C4]">{farm.description}</p>
                   )}
                 </div>
 
-                <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#E9EFE9] pt-3 dark:border-[#1D392E]">
+                <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#E5E1D8] pt-3 dark:border-[#2C415A]">
                   <Link to={`/app/farms/${farm.id}`}>
                     <Button size="sm" variant="secondary" icon={<Eye className="h-3.5 w-3.5" />}>
                       Details

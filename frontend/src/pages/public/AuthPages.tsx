@@ -37,7 +37,7 @@ const registerSchema = z.object({
   email: z.string().email("Enter a valid email"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   phone: z.string().optional(),
-  role: z.enum(["FARMER", "EXPERT", "SUPPLIER", "BUYER"]),
+  role: z.enum(["FARMER", "EXPERT", "SUPPLIER", "BUYER", "WHOLESALE_BUYER", "DELIVERY_PARTNER"]),
   organizationOrBusinessName: z.string().optional(),
   city: z.string().optional(),
   state: z.string().optional(),
@@ -54,7 +54,6 @@ export function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -63,6 +62,11 @@ export function LoginPage() {
   const onSubmit = async (values: z.infer<typeof loginSchema>) => {
     try {
       const auth = await login(values.email, values.password);
+      if (auth.user.mustChangePassword) {
+        success("Password update required", "Please replace your initial password now.");
+        navigate("/app/profile", { replace: true });
+        return;
+      }
       success("Signed in", `Welcome back, ${auth.user.fullName}`);
       navigate(redirectTo || getHomePathForRole(auth.user.primaryRole), { replace: true });
     } catch (err) {
@@ -70,30 +74,25 @@ export function LoginPage() {
     }
   };
 
-  const fillDemo = (email: string) => {
-    setValue("email", email);
-    setValue("password", "FarmWiseDemo#2026");
-  };
-
   return (
-    <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-      <Card className="space-y-6">
+    <div className="mx-auto flex min-h-[calc(100vh-11rem)] max-w-md items-center px-4 py-6 sm:px-6 sm:py-8">
+      <Card className="w-full space-y-5">
         <div className="space-y-1.5 text-center">
-          <Badge tone="green">Secure Portal Access</Badge>
+          <Badge tone="navy">Secure Portal Access</Badge>
           <h1 className="font-display text-3xl font-bold">Sign in to FarmWise</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Access your farms, marketplace, advisory, or administration dashboard.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
           <Input label="Email" type="email" required {...register("email")} error={errors.email?.message} />
           <Input label="Password" type="password" required {...register("password")} error={errors.password?.message} />
           <div className="flex items-center justify-between text-xs">
-            <Link to="/verify-email" className="font-medium text-[#2A8C55] hover:underline">
+            <Link to="/verify-email" className="font-medium text-[#F18B45] hover:underline">
               Verify email token
             </Link>
-            <Link to="/forgot-password" className="font-medium text-[#2A8C55] hover:underline">
+            <Link to="/forgot-password" className="font-medium text-[#F18B45] hover:underline">
               Forgot password?
             </Link>
           </div>
@@ -102,36 +101,9 @@ export function LoginPage() {
           </Button>
         </form>
 
-        {import.meta.env.DEV && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs dark:border-amber-900/60 dark:bg-amber-950/30">
-            <div className="mb-2 flex items-center gap-1.5 font-semibold text-amber-900 dark:text-amber-300">
-              <Info className="h-4 w-4" />
-              Development Demo Accounts (Quick Fill)
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                { label: "Farmer", email: "farmer.demo@farmwise.in" },
-                { label: "Expert", email: "expert.demo@farmwise.in" },
-                { label: "Supplier", email: "supplier.demo@farmwise.in" },
-                { label: "Buyer", email: "buyer.demo@farmwise.in" },
-                { label: "Admin", email: "admin.demo@farmwise.in" },
-              ].map((d) => (
-                <button
-                  key={d.label}
-                  type="button"
-                  onClick={() => fillDemo(d.email)}
-                  className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-medium text-amber-950 hover:bg-amber-100 dark:border-amber-800 dark:bg-[#0F211A] dark:text-amber-200"
-                >
-                  {d.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <p className="text-center text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+        <p className="text-center text-sm text-[#667085] dark:text-[#A9B4C4]">
           New to FarmWise?{" "}
-          <Link to="/register" className="font-semibold text-[#10402E] hover:underline dark:text-[#4FD085]">
+          <Link to="/register" className="font-semibold text-[#17283D] hover:underline dark:text-[#F18B45]">
             Create an account
           </Link>
         </p>
@@ -146,9 +118,12 @@ export function RegisterPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const defaultRoleParam = (searchParams.get("role") || "FARMER").toUpperCase();
-  const initialRole = (["FARMER", "EXPERT", "SUPPLIER", "BUYER"].includes(defaultRoleParam)
+  const nextPath = searchParams.get("next");
+  const initialRole = (["FARMER", "EXPERT", "SUPPLIER", "BUYER", "WHOLESALE_BUYER", "DELIVERY_PARTNER"].includes(
+    defaultRoleParam,
+  )
     ? defaultRoleParam
-    : "FARMER") as "FARMER" | "EXPERT" | "SUPPLIER" | "BUYER";
+    : "FARMER") as "FARMER" | "EXPERT" | "SUPPLIER" | "BUYER" | "WHOLESALE_BUYER" | "DELIVERY_PARTNER";
 
   const {
     register,
@@ -206,7 +181,7 @@ export function RegisterPage() {
     try {
       const auth = await registerAccount(values);
       success("Account created", `Welcome to FarmWise, ${auth.user.fullName}!`);
-      const home = getHomePathForRole(auth.user.primaryRole);
+      const home = nextPath || getHomePathForRole(auth.user.primaryRole);
       if (auth.devEmailVerificationToken) {
         setVerifyPreview(auth.devEmailVerificationToken);
         setTargetHome(home);
@@ -222,12 +197,12 @@ export function RegisterPage() {
     return (
       <div className="mx-auto max-w-md px-4 py-14">
         <Card className="space-y-4 text-center">
-          <MailCheck className="mx-auto h-10 w-10 text-[#2A8C55]" />
+          <MailCheck className="mx-auto h-10 w-10 text-[#F18B45]" />
           <h1 className="font-display text-2xl font-bold">Account Created</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
-            In development mode (no live SMTP configured), your email verification token is shown below:
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
+            If automated email delivery is not configured on this server, your verification token appears below:
           </p>
-          <code className="block break-all rounded-xl bg-[#EEF3EE] p-3 text-xs font-mono dark:bg-[#152B22]">
+          <code className="block break-all rounded-xl bg-[#F5F1E8] p-3 text-xs font-mono dark:bg-[#263B53]">
             {verifyPreview}
           </code>
           <div className="flex flex-col gap-2">
@@ -250,22 +225,24 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-14 sm:px-6">
-      <Card className="space-y-6">
+    <div className="mx-auto max-w-lg px-4 py-8 sm:px-6 sm:py-10">
+      <Card className="space-y-5">
         <div className="space-y-1.5 text-center">
-          <Badge tone="green">Join the Ecosystem</Badge>
+          <Badge tone="orange">Join the Ecosystem</Badge>
           <h1 className="font-display text-3xl font-bold">Create your FarmWise account</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Choose your agricultural role to unlock your tailored workspace.
           </p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Select label="Account Role" required {...register("role")}>
-            <option value="FARMER">Farmer / Producer</option>
+            <option value="FARMER">Farmer / Producer (Free Registration)</option>
+            <option value="BUYER">Individual Buyer / Customer</option>
+            <option value="WHOLESALE_BUYER">Wholesale Buyer / Restaurant / Retail Store</option>
+            <option value="DELIVERY_PARTNER">FarmWise Delivery Partner</option>
+            <option value="SUPPLIER">Agri Input Supplier (Seeds, Fertilizers, Tools)</option>
             <option value="EXPERT">Agricultural Expert / Agronomist</option>
-            <option value="SUPPLIER">Agri Input Supplier</option>
-            <option value="BUYER">Produce Buyer / Procurement</option>
           </Select>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -283,14 +260,19 @@ export function RegisterPage() {
             error={errors.password?.message}
           />
 
-          {(selectedRole === "SUPPLIER" || selectedRole === "BUYER" || selectedRole === "EXPERT") && (
+          {(selectedRole === "SUPPLIER" ||
+            selectedRole === "BUYER" ||
+            selectedRole === "WHOLESALE_BUYER" ||
+            selectedRole === "EXPERT") && (
             <Input
               label={
                 selectedRole === "EXPERT"
                   ? "Professional Headline"
                   : selectedRole === "SUPPLIER"
                     ? "Store / Business Name"
-                    : "Organization Name"
+                    : selectedRole === "WHOLESALE_BUYER"
+                      ? "Restaurant / Wholesale Business Name"
+                      : "Organization Name (Optional)"
               }
               {...register("organizationOrBusinessName")}
             />
@@ -307,13 +289,13 @@ export function RegisterPage() {
           <div className="space-y-3">
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
-                label="City / Village"
-                placeholder="e.g., Guntur, Nashik, Karnal"
+                label={selectedRole === "DELIVERY_PARTNER" ? "Primary Service District / City" : "City / Village / Mandal"}
+                placeholder="e.g., Warangal, Parkal, Hyderabad"
                 {...register("city")}
               />
               <Input
                 label="State"
-                placeholder="e.g., Andhra Pradesh, Maharashtra"
+                placeholder="e.g., Telangana"
                 {...register("state")}
               />
             </div>
@@ -324,13 +306,13 @@ export function RegisterPage() {
                   type="button"
                   onClick={handleDetectLocation}
                   disabled={geoState.status === "locating" || geoState.status === "geocoding"}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#CDE0D5] bg-[#F2F7F4] px-3 py-1.5 text-xs font-semibold text-[#185339] transition-colors hover:bg-[#E3EEE7] focus:outline-none focus:ring-2 focus:ring-[#2A8C55] focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#224434] dark:bg-[#132B20] dark:text-[#52D888] dark:hover:bg-[#1B3A2C]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E1D8] bg-[#F5F1E8] px-3 py-1.5 text-xs font-semibold text-[#17283D] transition-colors hover:bg-[#EFEAE0] focus:outline-none focus:ring-2 focus:ring-[#F18B45] focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60 dark:border-[#2C415A] dark:bg-[#263B53] dark:text-[#F5F1E8] dark:hover:bg-[#314A68]"
                   aria-label="Use my current location to auto-fill city and state"
                 >
                   {geoState.status === "locating" || geoState.status === "geocoding" ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#2A8C55] dark:text-[#52D888]" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#F18B45]" />
                   ) : (
-                    <MapPin className="h-3.5 w-3.5 text-[#2A8C55] dark:text-[#52D888]" />
+                    <MapPin className="h-3.5 w-3.5 text-[#F18B45]" />
                   )}
                   <span>
                     {geoState.status === "locating" || geoState.status === "geocoding"
@@ -345,7 +327,7 @@ export function RegisterPage() {
                   <button
                     type="button"
                     onClick={handleDetectLocation}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#2A8C55] hover:underline dark:text-[#52D888]"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#F18B45] hover:underline"
                   >
                     <RefreshCw className="h-3 w-3" />
                     <span>Retry Location</span>
@@ -358,12 +340,12 @@ export function RegisterPage() {
                 <div
                   role="status"
                   aria-live="polite"
-                  className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50/80 p-2.5 text-xs text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200"
+                  className="flex items-start gap-2 rounded-lg border border-[#2F8F83]/30 bg-[#F2FAF8] p-2.5 text-xs text-[#17283D] dark:border-[#2F8F83]/50 dark:bg-[#263B53] dark:text-[#E5E1D8]"
                 >
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2F8F83] dark:text-[#45B1A3]" />
                   <div className="space-y-0.5">
                     <p className="font-semibold">Location detected & auto-filled</p>
-                    <p className="text-emerald-800 dark:text-emerald-300">
+                    <p className="text-[#475467] dark:text-[#CBD5E1]">
                       {geoState.message}
                     </p>
                   </div>
@@ -414,9 +396,9 @@ export function RegisterPage() {
           </Button>
         </form>
 
-        <p className="text-center text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+        <p className="text-center text-sm text-[#667085] dark:text-[#A9B4C4]">
           Already registered?{" "}
-          <Link to="/login" className="font-semibold text-[#10402E] hover:underline dark:text-[#4FD085]">
+          <Link to="/login" className="font-semibold text-[#17283D] hover:underline dark:text-[#F18B45]">
             Sign in
           </Link>
         </p>
@@ -451,20 +433,20 @@ export function ForgotPasswordPage() {
     <div className="mx-auto max-w-md px-4 py-14">
       <Card className="space-y-5">
         <div className="text-center">
-          <KeyRound className="mx-auto mb-2 h-8 w-8 text-[#2A8C55]" />
+          <KeyRound className="mx-auto mb-2 h-8 w-8 text-[#F18B45]" />
           <h1 className="font-display text-2xl font-bold">Reset Password</h1>
-          <p className="mt-1 text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="mt-1 text-sm text-[#667085] dark:text-[#A9B4C4]">
             Enter your account email to generate a password reset token.
           </p>
         </div>
 
         {done ? (
           <div className="space-y-4">
-            <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+            <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
               If an account exists for <strong>{email}</strong>, reset instructions have been issued.
             </p>
             {previewToken && (
-              <div className="rounded-xl bg-[#EEF3EE] p-3 text-xs dark:bg-[#152B22]">
+              <div className="rounded-xl bg-[#F5F1E8] p-3 text-xs dark:bg-[#263B53]">
                 <p className="mb-1 font-semibold">Dev Reset Token Preview:</p>
                 <code className="break-all font-mono">{previewToken}</code>
               </div>
@@ -564,7 +546,7 @@ export function VerifyEmailPage() {
         <h1 className="font-display text-2xl font-bold">Verify Email</h1>
         {verified ? (
           <div className="space-y-4 text-center">
-            <CheckCircle2 className="mx-auto h-10 w-10 text-[#2A8C55]" />
+            <CheckCircle2 className="mx-auto h-10 w-10 text-[#F18B45]" />
             <p className="text-sm">Your email address is verified.</p>
             <Link to="/login">
               <Button className="w-full">Continue to Sign In</Button>

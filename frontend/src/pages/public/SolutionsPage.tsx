@@ -7,7 +7,7 @@ const SOLUTIONS = [
   {
     icon: <Sprout className="h-5 w-5" />,
     audience: "For Farmers & FPOs",
-    desc: "Digitize multiple farms, crop varieties, cultivation calendars, stock levels, INR expenses/revenues, soil lab tests, weather alerts, and produce listings.",
+    desc: "Digitize multiple farms, crop varieties, cultivation calendars, stock levels, INR expenses/revenues, manual soil nutrient logs, weather alerts, and produce listings.",
     cta: "/register?role=FARMER",
     ctaLabel: "Register as Farmer",
   },
@@ -52,9 +52,9 @@ export function SolutionsPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-10 px-4 py-14 sm:px-6 lg:px-8">
       <div className="max-w-3xl space-y-3">
-        <Badge tone="green">Stakeholder Solutions</Badge>
+        <Badge tone="navy">Stakeholder Solutions</Badge>
         <h1 className="font-display text-4xl font-bold sm:text-5xl">Tailored Portals for Every Agricultural Role</h1>
-        <p className="text-base text-[#4B6358] dark:text-[#9EB7AB]">
+        <p className="text-base text-[#667085] dark:text-[#A9B4C4]">
           One unified database and security layer powering distinct workflows for producers, advisors, suppliers, buyers,
           and administrators.
         </p>
@@ -64,11 +64,11 @@ export function SolutionsPage() {
         {SOLUTIONS.map((s) => (
           <Card key={s.audience} className="flex flex-col justify-between">
             <div>
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF3EE] text-[#10402E] dark:bg-[#173026] dark:text-[#4FD085]">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5F1E8] text-[#17283D] dark:bg-[#263B53] dark:text-[#F18B45]">
                 {s.icon}
               </div>
               <h2 className="text-xl font-bold">{s.audience}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#4B6358] dark:text-[#9EB7AB]">{s.desc}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#667085] dark:text-[#A9B4C4]">{s.desc}</p>
             </div>
             <div className="mt-6">
               <Link to={s.cta}>

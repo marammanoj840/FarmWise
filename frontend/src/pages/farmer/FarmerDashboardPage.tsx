@@ -1,291 +1,786 @@
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
+  ArrowRight,
   Bell,
+  Calendar,
   CalendarCheck,
+  CheckCircle2,
   CloudSun,
+  Compass,
+  FlaskConical,
   IndianRupee,
   MapPin,
   Package,
+  Plus,
+  ShoppingBag,
   Sprout,
+  Store,
   TrendingUp,
+  Truck,
 } from "lucide-react";
-import { farmerApi } from "@/api/services";
+import {
+  calendarApi,
+  cropApi,
+  cultivationApi,
+  farmApi,
+  farmerApi,
+  recommendationApi,
+  soilApi,
+  weatherApi,
+} from "@/api/services";
+import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 import { Badge, Card } from "@/components/ui/Card";
-import { Breadcrumbs, Skeleton } from "@/components/ui/Feedback";
+import { Breadcrumbs, EmptyState, Skeleton } from "@/components/ui/Feedback";
 import { Button } from "@/components/ui/Button";
-import { formatCurrencyINR, formatDate } from "@/utils/format";
+import { extractErrorMessage, formatCurrencyINR, formatDate } from "@/utils/format";
+
+function metricText(v: number | null | undefined, unit = ""): string {
+  if (v === null || v === undefined || Number.isNaN(v)) return "Unavailable";
+  return unit ? `${v} ${unit}` : String(v);
+}
+
+const GROWTH_STAGES = [
+  "LAND_PREP",
+  "SOWING",
+  "GERMINATION",
+  "VEGETATIVE",
+  "FLOWERING",
+  "FRUITING",
+  "MATURITY",
+  "HARVESTING",
+  "HARVESTED",
+];
+
+function growthProgressPct(stage?: string): number {
+  if (!stage) return 15;
+  const normalized = stage.toUpperCase();
+  const idx = GROWTH_STAGES.indexOf(normalized);
+  if (idx >= 0) return Math.round(((idx + 1) / GROWTH_STAGES.length) * 100);
+  if (normalized.includes("ROOT") || normalized.includes("TILLER")) return 35;
+  if (normalized.includes("FLOWER") || normalized.includes("PANICLE")) return 60;
+  if (normalized.includes("HARVEST")) return 95;
+  return 45;
+}
 
 export function FarmerDashboardPage() {
-  const { data, isLoading } = useQuery({
+  const { user } = useAuth();
+  const { success, error } = useToast();
+  const queryClient = useQueryClient();
+  const [selectedFarmId, setSelectedFarmId] = useState<string>("");
+
+  const { data: dashboard, isLoading: dashLoading } = useQuery({
     queryKey: ["farmer", "dashboard"],
     queryFn: farmerApi.dashboard,
   });
 
-  if (isLoading) {
+  const { data: farmsPage, isLoading: farmsLoading } = useQuery({
+    queryKey: ["farms", "dashboard"],
+    queryFn: () => farmApi.list(undefined, 0, 50),
+  });
+
+  const { data: cropsPage } = useQuery({
+    queryKey: ["crops", "dashboard", selectedFarmId],
+    queryFn: () => cropApi.list(selectedFarmId || undefined, 0, 50),
+  });
+
+  const { data: soilPage } = useQuery({
+    queryKey: ["soil", "dashboard"],
+    queryFn: () => soilApi.listRecords(0, 50),
+  });
+
+  const { data: calendars } = useQuery({
+    queryKey: ["calendar", "dashboard", selectedFarmId],
+    queryFn: () => calendarApi.list(selectedFarmId || undefined),
+  });
+
+  const { data: recommendations } = useQuery({
+    queryKey: ["recommendations", "dashboard"],
+    queryFn: recommendationApi.list,
+  });
+
+  const { data: earnings } = useQuery({
+    queryKey: ["farmer", "earnings"],
+    queryFn: farmerApi.earnings,
+  });
+
+  const { data: sellerOrders } = useQuery({
+    queryKey: ["farmer", "seller-orders"],
+    queryFn: farmerApi.mySellerOrders,
+  });
+
+  const { data: selectedFarmWeather } = useQuery({
+    queryKey: ["weather", "farm", selectedFarmId],
+    queryFn: () => weatherApi.forFarm(selectedFarmId),
+    enabled: Boolean(selectedFarmId),
+  });
+
+  const completeTaskMutation = useMutation({
+    mutationFn: (taskId: string) => cultivationApi.updateTaskStatus(taskId, "COMPLETED"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["farmer", "dashboard"] });
+      success("Task marked completed");
+    },
+    onError: (err) => error("Could not update task", extractErrorMessage(err)),
+  });
+
+  const farms = useMemo(() => farmsPage?.items || [], [farmsPage]);
+  const selectedFarm = useMemo(
+    () => farms.find((f) => f.id === selectedFarmId) || null,
+    [farms, selectedFarmId],
+  );
+
+  const visibleFarms = selectedFarm ? [selectedFarm] : farms;
+  const totalLandArea = visibleFarms.reduce((acc, f) => acc + (Number(f.landArea) || 0), 0);
+  const allCrops = useMemo(() => cropsPage?.items || [], [cropsPage]);
+  const activeCrops = useMemo(
+    () =>
+      allCrops.filter(
+        (c) =>
+          c.cultivationStatus?.toUpperCase() !== "HARVESTED" &&
+          c.cultivationStatus?.toUpperCase() !== "CANCELLED",
+      ),
+    [allCrops],
+  );
+  const cultivatedArea = activeCrops.reduce((acc, c) => acc + (Number(c.plantedArea) || 0), 0);
+
+  const filteredSoil = useMemo(() => {
+    const list = soilPage?.items || [];
+    if (!selectedFarmId) return list;
+    return list.filter((s) => s.farmId === selectedFarmId);
+  }, [soilPage, selectedFarmId]);
+  const latestSoil = filteredSoil[0] || null;
+
+  const filteredTasks = useMemo(() => {
+    const tasks = dashboard?.upcomingTasks || [];
+    if (!selectedFarmId) return tasks;
+    return tasks.filter((t) => t.farmId === selectedFarmId);
+  }, [dashboard, selectedFarmId]);
+
+  const weather = selectedFarmId && selectedFarmWeather ? selectedFarmWeather : dashboard?.primaryFarmWeather;
+
+  if (dashLoading || farmsLoading) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-14 w-80" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Skeleton className="h-28" />
           <Skeleton className="h-28" />
           <Skeleton className="h-28" />
           <Skeleton className="h-28" />
         </div>
-        <Skeleton className="h-64" />
+        <Skeleton className="h-72" />
       </div>
     );
   }
 
-  const weather = data?.primaryFarmWeather;
-
   return (
     <div className="space-y-6">
-      <Breadcrumbs items={[{ label: "Farmer Dashboard" }]} />
+      <Breadcrumbs items={[{ label: "Farm Management Dashboard" }]} />
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      {/* Welcome Header & Multi-Farm Selector */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold">Farmer Operations Overview</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
-            Live operational metrics from your farms, crops, inventory, and INR ledger.
+          <Badge tone="green">Farmer Operations Hub</Badge>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight">
+            Welcome back, {user?.fullName?.split(" ")[0] || "Farmer"}
+          </h1>
+          <p className="mt-1 text-sm text-[#667085] dark:text-[#A9B4C4]">
+            Manage cultivated holdings, crop stages, soil & weather intelligence, recommendations, and direct sales.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2.5">
-          <Link to="/app/farms">
-            <Button size="sm" variant="outline" icon={<MapPin className="h-4 w-4" />}>
-              Manage Farms
-            </Button>
-          </Link>
-          <Link to="/app/cultivation">
-            <Button size="sm" icon={<CalendarCheck className="h-4 w-4" />}>
-              Log Activity
-            </Button>
-          </Link>
+
+        <div className="flex flex-wrap items-center gap-3">
+          {farms.length > 0 && (
+            <div className="min-w-56">
+              <label htmlFor="farm-selector" className="sr-only">
+                Select farm
+              </label>
+              <select
+                id="farm-selector"
+                value={selectedFarmId}
+                onChange={(e) => setSelectedFarmId(e.target.value)}
+                className="h-11 w-full rounded-xl border border-[#E5E1D8] bg-white px-3.5 text-sm font-semibold text-[#17283D] focus:border-[#F18B45] focus:outline-none dark:border-[#2C415A] dark:bg-[#17283D] dark:text-[#F5F1E8]"
+              >
+                <option value="">All Farms ({farms.length})</option>
+                {farms.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name} ({f.landArea} {f.areaUnit})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* KPI Grid */}
+      {/* Quick Actions */}
+      <Card padding="p-4" className="bg-[#F5F1E8]/70 dark:bg-[#263B53]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#17283D] dark:text-[#F18B45]">
+            Quick Actions
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/app/crops">
+              <Button size="sm" icon={<Plus className="h-3.5 w-3.5" />}>
+                Add Crop
+              </Button>
+            </Link>
+            <Link to="/crop-recommendations">
+              <Button size="sm" variant="secondary" icon={<Compass className="h-3.5 w-3.5" />}>
+                Request Recommendations
+              </Button>
+            </Link>
+            <Link to="/seller/products">
+              <Button size="sm" variant="outline" icon={<Store className="h-3.5 w-3.5" />}>
+                Add Product
+              </Button>
+            </Link>
+            <Link to="/seller/orders">
+              <Button size="sm" variant="outline" icon={<Truck className="h-3.5 w-3.5" />}>
+                View Orders ({sellerOrders?.length ?? 0})
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </Card>
+
+      {/* Onboarding Empty State for Brand New Farmers */}
+      {farms.length === 0 && (
+        <Card className="border-dashed border-[#F18B45] bg-[#FAF7F0] dark:bg-[#0F1B2B]">
+          <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+            <div className="space-y-1">
+              <Badge tone="amber">New Farmer Setup</Badge>
+              <h2 className="font-display text-2xl font-bold">Register your first farm plot to unlock personalized insights</h2>
+              <p className="max-w-2xl text-sm text-[#667085] dark:text-[#A9B4C4]">
+                Add your farm district, land area, soil type, and irrigation source to enable localized Open-Meteo
+                weather forecasts, manual soil health logs, and one-click crop recommendations.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link to="/app/farms">
+                <Button icon={<MapPin className="h-4 w-4" />}>Create First Farm</Button>
+              </Link>
+              <Link to="/crop-recommendations">
+                <Button variant="outline">Try Manual Crop Advisor</Button>
+              </Link>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {/* KPI Overview Row */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#4B6358] dark:text-[#9EB7AB]">
-              Total Farms
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#667085] dark:text-[#A9B4C4]">
+              Farm & Cultivated Area
             </span>
-            <MapPin className="h-4 w-4 text-[#2A8C55]" />
+            <MapPin className="h-4 w-4 text-[#F18B45]" />
           </div>
-          <p className="mt-2 font-display text-3xl font-bold">{data?.totalFarms ?? 0}</p>
-          <Link to="/app/farms" className="mt-2 inline-block text-xs font-semibold text-[#2A8C55] hover:underline">
-            View farms →
-          </Link>
+          <p className="mt-2 font-display text-3xl font-bold">
+            {totalLandArea.toFixed(1)}{" "}
+            <span className="text-base font-normal text-[#667085] dark:text-[#A9B4C4]">
+              {selectedFarm?.areaUnit || "ACRES"}
+            </span>
+          </p>
+          <p className="mt-1 text-xs text-[#667085] dark:text-[#A9B4C4]">
+            {visibleFarms.length} farm(s) • {cultivatedArea.toFixed(1)} acres currently planted
+          </p>
         </Card>
 
         <Card>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#4B6358] dark:text-[#9EB7AB]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#667085] dark:text-[#A9B4C4]">
               Active Crops
             </span>
-            <Sprout className="h-4 w-4 text-[#2A8C55]" />
+            <Sprout className="h-4 w-4 text-[#F18B45]" />
           </div>
-          <p className="mt-2 font-display text-3xl font-bold">{data?.activeCrops ?? 0}</p>
-          <p className="mt-1 text-xs text-[#4B6358] dark:text-[#9EB7AB]">
-            Est. Harvest (not guaranteed): {Math.round(data?.totalEstimatedYieldKg ?? 0).toLocaleString("en-IN")} kg
+          <p className="mt-2 font-display text-3xl font-bold">{activeCrops.length}</p>
+          <p className="mt-1 text-xs text-[#667085] dark:text-[#A9B4C4]">
+            Est. Harvest (not guaranteed):{" "}
+            {Math.round(
+              activeCrops.reduce((sum, c) => sum + (c.expectedYieldKg || 0), 0),
+            ).toLocaleString("en-IN")}{" "}
+            kg
           </p>
         </Card>
 
         <Card>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#4B6358] dark:text-[#9EB7AB]">
-              Pending Tasks & Stock
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#667085] dark:text-[#A9B4C4]">
+              Marketplace Sales
             </span>
-            <Package className="h-4 w-4 text-amber-600" />
+            <ShoppingBag className="h-4 w-4 text-[#F18B45]" />
           </div>
-          <p className="mt-2 font-display text-3xl font-bold">{data?.pendingTasksCount ?? 0}</p>
-          <p className="mt-1 text-xs text-[#4B6358] dark:text-[#9EB7AB]">
-            {data?.lowStockInventoryCount ?? 0} low-stock inventory items
+          <p className="mt-2 font-display text-3xl font-bold">
+            {formatCurrencyINR(earnings?.totalGrossInr ?? 0)}
+          </p>
+          <p className="mt-1 text-xs text-[#667085] dark:text-[#A9B4C4]">
+            Pending {formatCurrencyINR(earnings?.pendingSettlementInr ?? 0)} • Settled{" "}
+            {formatCurrencyINR(earnings?.settledInr ?? 0)}
           </p>
         </Card>
 
         <Card>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#4B6358] dark:text-[#9EB7AB]">
-              Recorded Net Balance
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#667085] dark:text-[#A9B4C4]">
+              Farm Ledger Balance
             </span>
-            <IndianRupee className="h-4 w-4 text-[#2A8C55]" />
+            <IndianRupee className="h-4 w-4 text-[#F18B45]" />
           </div>
-          <p className="mt-2 font-display text-3xl font-bold">{formatCurrencyINR(data?.netBalanceInr)}</p>
-          <p className="mt-1 text-xs text-[#4B6358] dark:text-[#9EB7AB]">
-            Income {formatCurrencyINR(data?.totalIncomeInr)} • Expenses {formatCurrencyINR(data?.totalExpensesInr)}
+          <p className="mt-2 font-display text-3xl font-bold">
+            {formatCurrencyINR(dashboard?.netBalanceInr)}
+          </p>
+          <p className="mt-1 text-xs text-[#667085] dark:text-[#A9B4C4]">
+            {dashboard?.pendingTasksCount ?? 0} pending tasks • {dashboard?.lowStockInventoryCount ?? 0} low stock
           </p>
         </Card>
       </div>
 
-      {/* Weather + Upcoming Tasks */}
+      {/* Selected Farm Overview Banner (when farms exist) */}
+      {farms.length > 0 && (
+        <Card className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-xl font-bold">
+              {selectedFarm ? `${selectedFarm.name} Overview` : "Registered Farms Overview"}
+            </h2>
+            <Link to="/app/farms" className="text-xs font-semibold text-[#F18B45] hover:underline">
+              Manage farms →
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleFarms.map((farm) => (
+              <Link
+                key={farm.id}
+                to={`/app/farms/${farm.id}`}
+                className="rounded-xl border border-[#E5E1D8] p-3.5 transition hover:border-[#F18B45] dark:border-[#2C415A]"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-bold">{farm.name}</p>
+                  <Badge tone="green">
+                    {farm.landArea} {farm.areaUnit}
+                  </Badge>
+                </div>
+                <p className="mt-1 text-xs text-[#667085] dark:text-[#A9B4C4]">
+                  {[farm.location?.villageOrCity, farm.location?.mandal, farm.location?.district, farm.location?.state]
+                    .filter(Boolean)
+                    .join(", ")}
+                </p>
+                <p className="mt-1.5 text-[11px] font-medium text-[#17283D] dark:text-[#F18B45]">
+                  Soil: {farm.soilType} • Irrigation: {farm.irrigationType}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {/* Active Crops & Growth Stages + Upcoming Tasks */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-5">
+        <Card className="space-y-4 lg:col-span-7">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sprout className="h-5 w-5 text-[#F18B45]" />
+              <h2 className="font-display text-xl font-bold">Active Crops & Growth Stages</h2>
+            </div>
+            <Link to="/app/crops" className="text-xs font-semibold text-[#F18B45] hover:underline">
+              Manage crops →
+            </Link>
+          </div>
+
+          {activeCrops.length === 0 ? (
+            <EmptyState
+              icon={<Sprout className="h-5 w-5" />}
+              title="No active crops planted"
+              description="Add your current Kharif, Rabi, or Zaid crop to track growth stages and harvest dates."
+              action={
+                <Link to="/app/crops">
+                  <Button size="sm">Add First Crop</Button>
+                </Link>
+              }
+            />
+          ) : (
+            <div className="space-y-3">
+              {activeCrops.slice(0, 5).map((crop) => {
+                const pct = growthProgressPct(crop.growthStage);
+                return (
+                  <div
+                    key={crop.id}
+                    className="space-y-2 rounded-xl border border-[#E5E1D8] p-3.5 dark:border-[#2C415A]"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-bold">
+                          {crop.cropName} {crop.varietyName ? `(${crop.varietyName})` : ""}
+                        </p>
+                        <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
+                          {crop.farmName} • {crop.season} • {crop.plantedArea} {crop.areaUnit}
+                          {crop.expectedHarvestDate ? ` • Harvest ~${formatDate(crop.expectedHarvestDate)}` : ""}
+                        </p>
+                      </div>
+                      <Badge tone="green">{crop.growthStage.replace(/_/g, " ")}</Badge>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#F5F1E8] dark:bg-[#263B53]">
+                      <div
+                        className="h-full rounded-full bg-[#F18B45] transition-all"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+
+        <Card className="space-y-4 lg:col-span-5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <CalendarCheck className="h-5 w-5 text-[#F18B45]" />
+              <h2 className="font-display text-xl font-bold">Upcoming Tasks & Reminders</h2>
+            </div>
+            <Link to="/app/cultivation" className="text-xs font-semibold text-[#F18B45] hover:underline">
+              View all →
+            </Link>
+          </div>
+
+          {filteredTasks.length === 0 ? (
+            <EmptyState
+              icon={<CalendarCheck className="h-5 w-5" />}
+              title="No pending tasks"
+              description="Schedule irrigation, weeding, spraying, or fertilizer reminders in Cultivation."
+              action={
+                <Link to="/app/cultivation">
+                  <Button size="sm" variant="outline">
+                    Add Task
+                  </Button>
+                </Link>
+              }
+            />
+          ) : (
+            <div className="space-y-2.5">
+              {filteredTasks.map((task) => (
+                <div
+                  key={task.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E1D8] p-3 dark:border-[#2C415A]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{task.title}</p>
+                    <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
+                      {task.stage} • Due {formatDate(task.dueDate)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge tone={task.priority === "HIGH" ? "red" : "amber"}>{task.priority}</Badge>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      aria-label={`Mark ${task.title} complete`}
+                      onClick={() => completeTaskMutation.mutate(task.id)}
+                      loading={completeTaskMutation.isPending}
+                    >
+                      Done
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+
+      {/* Weather Summary + Soil Health Summary + Crop Calendar */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Weather */}
+        <Card className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CloudSun className="h-5 w-5 text-[#2A8C55]" />
-              <h2 className="text-lg font-bold">Weather Summary</h2>
+              <CloudSun className="h-5 w-5 text-[#F18B45]" />
+              <h2 className="font-display text-lg font-bold">Weather Summary</h2>
             </div>
             <Badge tone={weather?.liveDataAvailable ? "green" : "amber"}>
               {weather?.liveDataAvailable ? "Open-Meteo Live" : "Unavailable"}
             </Badge>
           </div>
-          <p className="mt-1 text-xs text-[#4B6358] dark:text-[#9EB7AB]">{weather?.locationName}</p>
+          <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">{weather?.locationName || "No location selected"}</p>
 
           {weather?.liveDataAvailable ? (
-            <div className="mt-4 space-y-4">
-              <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#EEF3EE] p-4 dark:bg-[#152B22]">
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F5F1E8] p-3.5 dark:bg-[#263B53]">
                 <div>
-                  <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">Temperature</p>
-                  <p className="text-2xl font-bold">{weather.temperatureC ?? "—"} °C</p>
+                  <span className="text-xs text-[#667085] dark:text-[#A9B4C4]">Temperature</span>
+                  <p className="text-2xl font-bold">{metricText(weather.temperatureC, "°C")}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">Humidity / Wind</p>
-                  <p className="text-base font-bold">
-                    {weather.humidityPct ?? "—"}% • {weather.windSpeedKmh ?? "—"} km/h
+                  <span className="text-xs text-[#667085] dark:text-[#A9B4C4]">Humidity / Wind</span>
+                  <p className="text-sm font-bold">
+                    {metricText(weather.humidityPct, "%")} • {metricText(weather.windSpeedKmh, "km/h")}
                   </p>
                 </div>
               </div>
-              <p className="text-sm font-medium">{weather.conditionSummary}</p>
-              <ul className="space-y-1 text-xs text-[#4B6358] dark:text-[#9EB7AB]">
-                {weather.recommendations.map((rec) => (
-                  <li key={rec}>• {rec}</li>
-                ))}
-              </ul>
+              <p className="text-xs font-medium">{weather.conditionSummary}</p>
+              {weather.irrigationAdvice && (
+                <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
+                  <strong>Advisory:</strong> {weather.irrigationAdvice}
+                </p>
+              )}
             </div>
           ) : (
-            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
               <p className="font-semibold">Live weather unavailable</p>
-              <p className="mt-1">{weather?.statusMessage}</p>
+              <p className="mt-1">{weather?.statusMessage || "Check farm coordinates or Open-Meteo connectivity."}</p>
             </div>
           )}
 
-          <Link to="/app/weather" className="mt-4 inline-block text-xs font-semibold text-[#2A8C55] hover:underline">
+          <Link to="/app/weather" className="inline-block text-xs font-semibold text-[#F18B45] hover:underline">
             Open full forecast →
           </Link>
         </Card>
 
-        <Card className="lg:col-span-7">
+        {/* Soil Health */}
+        <Card className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold">Upcoming Cultivation Tasks</h2>
-            <Link to="/app/cultivation" className="text-xs font-semibold text-[#2A8C55] hover:underline">
-              Manage all →
-            </Link>
+            <div className="flex items-center gap-2">
+              <FlaskConical className="h-5 w-5 text-[#F18B45]" />
+              <h2 className="font-display text-lg font-bold">Soil Health Summary</h2>
+            </div>
+            {latestSoil?.fertilityRating && <Badge tone="green">{latestSoil.fertilityRating}</Badge>}
           </div>
-          {data?.upcomingTasks && data.upcomingTasks.length > 0 ? (
-            <div className="mt-4 space-y-2.5">
-              {data.upcomingTasks.map((t) => (
+
+          {latestSoil ? (
+            <div className="space-y-3">
+              <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
+                {latestSoil.farmName} • {latestSoil.soilType} • Tested {formatDate(latestSoil.testDate)}
+              </p>
+              <div className="grid grid-cols-2 gap-2.5 rounded-xl bg-[#F5F1E8] p-3.5 text-xs dark:bg-[#263B53]">
+                <div>
+                  <span className="text-[#667085] dark:text-[#A9B4C4]">Soil pH</span>
+                  <p className="text-base font-bold">{metricText(latestSoil.ph)}</p>
+                </div>
+                <div>
+                  <span className="text-[#667085] dark:text-[#A9B4C4]">Organic Carbon</span>
+                  <p className="text-base font-bold">{metricText(latestSoil.organicCarbonPct, "%")}</p>
+                </div>
+                <div>
+                  <span className="text-[#667085] dark:text-[#A9B4C4]">N / P / K (kg/ha)</span>
+                  <p className="font-bold">
+                    {metricText(latestSoil.nitrogen)} / {metricText(latestSoil.phosphorus)} /{" "}
+                    {metricText(latestSoil.potassium)}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-[#667085] dark:text-[#A9B4C4]">Salinity (EC)</span>
+                  <p className="font-bold">{metricText(latestSoil.ecDsM, "dS/m")}</p>
+                </div>
+              </div>
+              {latestSoil.observations && (
+                <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">{latestSoil.observations}</p>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-[#E5E1D8] p-4 text-xs text-[#667085] dark:border-[#2C415A] dark:text-[#A9B4C4]">
+              No soil nutrient readings recorded yet. Enter manual NPK &amp; pH data to get automated fertilizer guidance.
+            </div>
+          )}
+
+          <Link to="/app/soil-intelligence" className="inline-block text-xs font-semibold text-[#F18B45] hover:underline">
+            Open Soil Intelligence →
+          </Link>
+        </Card>
+
+        {/* Crop Calendar */}
+        <Card className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-[#F18B45]" />
+              <h2 className="font-display text-lg font-bold">Crop Calendar</h2>
+            </div>
+            <Badge tone="slate">{calendars?.length ?? 0} Plans</Badge>
+          </div>
+
+          {calendars && calendars.length > 0 ? (
+            <div className="space-y-2.5">
+              {calendars.slice(0, 3).map((cal) => (
                 <div
-                  key={t.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DCE5DC] p-3 dark:border-[#203D31]"
+                  key={cal.id}
+                  className="rounded-xl border border-[#E5E1D8] p-3 text-xs dark:border-[#2C415A]"
                 >
-                  <div>
-                    <p className="text-sm font-semibold">{t.title}</p>
-                    <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
-                      {t.stage} • Due {formatDate(t.dueDate)}
-                    </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold">
+                      {cal.cropName} ({cal.season})
+                    </span>
+                    <Badge tone="green">{cal.status}</Badge>
                   </div>
-                  <Badge tone={t.priority === "HIGH" ? "red" : "amber"}>{t.priority}</Badge>
+                  <p className="mt-1 text-[#667085] dark:text-[#A9B4C4]">
+                    Sowing: {formatDate(cal.sowingStart)} – {formatDate(cal.sowingEnd)}
+                  </p>
+                  <p className="text-[#667085] dark:text-[#A9B4C4]">
+                    Harvest: {formatDate(cal.expectedHarvestStart)} – {formatDate(cal.expectedHarvestEnd)}
+                  </p>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="mt-4 text-sm text-[#4B6358] dark:text-[#9EB7AB]">No pending cultivation tasks scheduled.</p>
-          )}
-        </Card>
-      </div>
-
-      {/* Recent Expenses, Activities & Market Highlights */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold">Recent Field Activities</h2>
-            <Link to="/app/cultivation" className="text-xs text-[#2A8C55] hover:underline">
-              View
-            </Link>
-          </div>
-          <div className="space-y-2.5">
-            {(data?.recentActivities || []).map((a) => (
-              <div key={a.id} className="border-b border-[#E9EFE9] pb-2 last:border-0 dark:border-[#1D392E]">
-                <p className="text-sm font-semibold">{a.title}</p>
-                <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
-                  {a.stage} • {formatDate(a.activityDate)} • {formatCurrencyINR(a.costAmount)}
-                </p>
-              </div>
-            ))}
-            {(!data?.recentActivities || data.recentActivities.length === 0) && (
-              <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">No activities logged yet.</p>
-            )}
-          </div>
-        </Card>
-
-        <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold">Recent Expenses</h2>
-            <Link to="/app/finance" className="text-xs text-[#2A8C55] hover:underline">
-              Finance
-            </Link>
-          </div>
-          <div className="space-y-2.5">
-            {(data?.recentExpenses || []).map((e) => (
-              <div key={e.id} className="flex items-center justify-between border-b border-[#E9EFE9] pb-2 last:border-0 dark:border-[#1D392E]">
-                <div>
-                  <p className="text-sm font-semibold">{e.title}</p>
-                  <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
-                    {e.category} • {formatDate(e.expenseDate)}
-                  </p>
-                </div>
-                <span className="text-sm font-bold text-red-700 dark:text-red-400">
-                  {formatCurrencyINR(e.amountInr)}
-                </span>
-              </div>
-            ))}
-            {(!data?.recentExpenses || data.recentExpenses.length === 0) && (
-              <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">No expenses recorded yet.</p>
-            )}
-          </div>
-        </Card>
-
-        <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <TrendingUp className="h-4 w-4 text-[#2A8C55]" />
-              <h2 className="text-base font-bold">Market Price Highlights</h2>
+            <div className="rounded-xl border border-dashed border-[#E5E1D8] p-4 text-xs text-[#667085] dark:border-[#2C415A] dark:text-[#A9B4C4]">
+              No crop calendars generated yet. Create a seasonal sowing-to-harvest schedule.
             </div>
-            {data?.marketPricesAreSample && <Badge tone="amber">Sample Data</Badge>}
-          </div>
-          <div className="space-y-2.5">
-            {(data?.marketPriceHighlights || []).map((p) => (
-              <div key={p.id} className="flex items-center justify-between border-b border-[#E9EFE9] pb-2 last:border-0 dark:border-[#1D392E]">
-                <div>
-                  <p className="text-sm font-semibold">{p.commodity}</p>
-                  <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
-                    {p.marketName}, {p.state}
-                  </p>
-                </div>
-                <span className="text-sm font-bold text-[#10402E] dark:text-[#56CF88]">
-                  {formatCurrencyINR(p.modalPriceInr)}/{p.unit.toLowerCase()}
-                </span>
-              </div>
-            ))}
-          </div>
-          <Link to="/app/market-prices" className="mt-3 inline-block text-xs font-semibold text-[#2A8C55] hover:underline">
-            Compare all mandis →
+          )}
+
+          <Link to="/app/calendar" className="inline-block text-xs font-semibold text-[#F18B45] hover:underline">
+            Open Crop Calendar →
           </Link>
         </Card>
       </div>
 
-      {/* Notices */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE5DC] bg-white/80 p-3.5 text-xs text-[#4B6358] dark:border-[#203D31] dark:bg-[#0F211A] dark:text-[#9EB7AB]">
+      {/* Recent Recommendations + Recent Orders & Market Highlights */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Recent Crop Recommendations */}
+        <Card className="space-y-3 lg:col-span-6">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Compass className="h-5 w-5 text-[#F18B45]" />
+              <h2 className="font-display text-lg font-bold">Recent Crop Recommendations</h2>
+            </div>
+            <Link to="/crop-recommendations" className="text-xs font-semibold text-[#F18B45] hover:underline">
+              Open advisor →
+            </Link>
+          </div>
+
+          {recommendations && recommendations.length > 0 ? (
+            <div className="space-y-2.5">
+              {recommendations.slice(0, 3).map((rec) => (
+                <Link
+                  key={rec.id}
+                  to="/crop-recommendations"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E1D8] p-3 text-xs transition hover:border-[#F18B45] dark:border-[#2C415A]"
+                >
+                  <div>
+                    <p className="font-bold">
+                      {rec.district}, {rec.state} • {rec.season}
+                    </p>
+                    <p className="text-[#667085] dark:text-[#A9B4C4]">
+                      Top match: {rec.recommendations[0]?.cropName || "—"} • {formatDate(rec.createdAt)}
+                    </p>
+                  </div>
+                  <Badge tone="green">
+                    {rec.recommendations[0]?.suitabilityScore ?? "—"}/100
+                  </Badge>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              icon={<Compass className="h-5 w-5" />}
+              title="No saved recommendations"
+              description="Run an explainable seasonal crop suitability analysis for your soil & water profile."
+              action={
+                <Link to="/crop-recommendations">
+                  <Button size="sm">Get Crop Recommendations</Button>
+                </Link>
+              }
+            />
+          )}
+        </Card>
+
+        {/* Recent Incoming Seller Orders */}
+        <Card className="space-y-3 lg:col-span-6">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Package className="h-5 w-5 text-[#F18B45]" />
+              <h2 className="font-display text-lg font-bold">Recent Marketplace Orders</h2>
+            </div>
+            <Link to="/seller/orders" className="text-xs font-semibold text-[#F18B45] hover:underline">
+              Manage all orders →
+            </Link>
+          </div>
+
+          {sellerOrders && sellerOrders.length > 0 ? (
+            <div className="space-y-2.5">
+              {sellerOrders.slice(0, 4).map((so) => (
+                <Link
+                  key={so.id}
+                  to="/seller/orders"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E1D8] p-3 text-xs transition hover:border-[#F18B45] dark:border-[#2C415A]"
+                >
+                  <div>
+                    <p className="font-bold">{so.sellerOrderNumber}</p>
+                    <p className="text-[#667085] dark:text-[#A9B4C4]">
+                      {so.shippingCity ? `${so.shippingCity}, ${so.shippingState} • ` : ""}
+                      {so.deliveryMode} • {formatDate(so.createdAt)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge tone={so.status === "DELIVERED" ? "green" : so.status === "CANCELLED" ? "red" : "amber"}>
+                      {so.status}
+                    </Badge>
+                    <span className="font-bold">{formatCurrencyINR(so.netSellerAmountInr)}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              icon={<Store className="h-5 w-5" />}
+              title="No incoming seller orders yet"
+              description="Publish your direct farm produce listings so retail and wholesale buyers can order."
+              action={
+                <Link to="/seller/products">
+                  <Button size="sm">List First Product</Button>
+                </Link>
+              }
+            />
+          )}
+        </Card>
+      </div>
+
+      {/* Market Price Highlights */}
+      {dashboard?.marketPriceHighlights && dashboard.marketPriceHighlights.length > 0 && (
+        <Card className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-[#F18B45]" />
+              <h2 className="font-display text-lg font-bold">Mandi Price Highlights</h2>
+            </div>
+            <div className="flex items-center gap-2">
+              {dashboard.marketPricesAreSample && <Badge tone="amber">Sample Data</Badge>}
+              <Link to="/app/market-prices" className="inline-flex items-center gap-1 text-xs font-semibold text-[#F18B45] hover:underline">
+                Compare all mandis <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {dashboard.marketPriceHighlights.map((p) => (
+              <div
+                key={p.id}
+                className="rounded-xl border border-[#E5E1D8] bg-[#F5F1E8] p-3 text-xs dark:border-[#2C415A] dark:bg-[#0F1B2B]"
+              >
+                <p className="font-bold">{p.commodity}</p>
+                <p className="mt-0.5 text-[#667085] dark:text-[#A9B4C4]">
+                  {p.marketName}, {p.state}
+                </p>
+                <p className="mt-2 font-display text-base font-bold text-[#17283D] dark:text-[#F18B45]">
+                  {formatCurrencyINR(p.modalPriceInr)}/{p.unit.toLowerCase()}
+                </p>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {/* Disclaimers & Notifications */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E1D8] bg-white/80 p-3.5 text-xs text-[#667085] dark:border-[#2C415A] dark:bg-[#17283D] dark:text-[#A9B4C4]">
         <span className="inline-flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 text-amber-500" />
-          {data?.financeDisclaimer}
+          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
+          {dashboard?.financeDisclaimer}
         </span>
-        <Link to="/app/notifications" className="inline-flex items-center gap-1 font-semibold text-[#10402E] dark:text-[#4FD085]">
+        <Link to="/app/notifications" className="inline-flex items-center gap-1.5 font-semibold text-[#17283D] dark:text-[#F18B45]">
           <Bell className="h-3.5 w-3.5" />
-          {data?.unreadNotificationsCount ?? 0} unread notifications
+          <CheckCircle2 className="h-3.5 w-3.5" />
+          {dashboard?.unreadNotificationsCount ?? 0} unread notifications
         </Link>
       </div>
     </div>

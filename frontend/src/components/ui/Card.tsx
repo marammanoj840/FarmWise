@@ -12,19 +12,23 @@ export function Card({
   return <div className={`fw-card ${padding} ${className}`}>{children}</div>;
 }
 
-type BadgeTone = "green" | "amber" | "red" | "blue" | "slate";
+type BadgeTone = "navy" | "orange" | "sage" | "teal" | "green" | "amber" | "red" | "blue" | "slate";
 
 const BADGE_STYLES: Record<BadgeTone, string> = {
-  green: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/70",
-  amber: "bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 border-amber-200 dark:border-amber-800/70",
-  red: "bg-red-100 text-red-800 dark:bg-red-950/70 dark:text-red-300 border-red-200 dark:border-red-800/70",
-  blue: "bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300 border-sky-200 dark:border-sky-800/70",
-  slate: "bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300 border-slate-200 dark:border-slate-700",
+  navy: "bg-[#17283D]/10 text-[#17283D] border-[#17283D]/20 dark:bg-[#263B53] dark:text-[#F5F1E8] dark:border-[#3A526E]",
+  orange: "bg-[#F18B45]/15 text-[#9C4710] border-[#F18B45]/35 dark:bg-[#F18B45]/20 dark:text-[#F8B687] dark:border-[#F18B45]/40",
+  sage: "bg-[#A8B99B]/20 text-[#3B4B30] border-[#A8B99B]/45 dark:bg-[#A8B99B]/15 dark:text-[#CBD9BF] dark:border-[#A8B99B]/35",
+  teal: "bg-[#2F8F83]/12 text-[#1F6A61] border-[#2F8F83]/30 dark:bg-[#2F8F83]/20 dark:text-[#7CD6CA] dark:border-[#2F8F83]/40",
+  green: "bg-[#2F8F83]/12 text-[#1F6A61] border-[#2F8F83]/30 dark:bg-[#2F8F83]/20 dark:text-[#7CD6CA] dark:border-[#2F8F83]/40",
+  amber: "bg-amber-500/12 text-amber-800 border-amber-500/30 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60",
+  red: "bg-[#C94A4A]/12 text-[#9E3131] border-[#C94A4A]/30 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/60",
+  blue: "bg-slate-600/10 text-[#263B53] border-slate-500/25 dark:bg-[#263B53] dark:text-sky-200 dark:border-[#3A526E]",
+  slate: "bg-[#EFEAE0] text-[#4E5A6C] border-[#E5E1D8] dark:bg-[#263B53] dark:text-[#A9B4C4] dark:border-[#3A526E]",
 };
 
 export function Badge({
   children,
-  tone = "green",
+  tone = "navy",
   className = "",
 }: {
   children: ReactNode;
@@ -33,7 +37,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${BADGE_STYLES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-tight ${BADGE_STYLES[tone]} ${className}`}
     >
       {children}
     </span>

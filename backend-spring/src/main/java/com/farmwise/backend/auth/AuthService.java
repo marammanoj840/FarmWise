@@ -30,6 +30,12 @@ import com.farmwise.backend.notification.NotificationService;
 import com.farmwise.backend.repository.RoleRepository;
 import com.farmwise.backend.security.JwtService;
 import com.farmwise.backend.security.SecurityUtils;
+import com.farmwise.backend.user.BusinessProfileEntity;
+import com.farmwise.backend.user.BusinessProfileRepository;
+import com.farmwise.backend.user.DeliveryPartnerProfileEntity;
+import com.farmwise.backend.user.DeliveryPartnerProfileRepository;
+import com.farmwise.backend.user.FarmerProfileEntity;
+import com.farmwise.backend.user.FarmerProfileRepository;
 import com.farmwise.backend.user.UserEntity;
 import com.farmwise.backend.user.UserProfileEntity;
 import com.farmwise.backend.user.UserProfileRepository;
@@ -50,7 +56,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AuthService {
 
-    private static final Set<String> SELF_REGISTERABLE_ROLES = Set.of("FARMER", "EXPERT", "SUPPLIER", "BUYER");
+    private static final Set<String> SELF_REGISTERABLE_ROLES = Set.of(
+            "FARMER", "EXPERT", "SUPPLIER", "BUYER", "WHOLESALE_BUYER", "DELIVERY_PARTNER");
 
     private final UserRepository userRepository;
     private final UserProfileRepository userProfileRepository;
@@ -62,6 +69,9 @@ public class AuthService {
     private final ExpertRepository expertRepository;
     private final SupplierRepository supplierRepository;
     private final BuyerRepository buyerRepository;
+    private final FarmerProfileRepository farmerProfileRepository;
+    private final BusinessProfileRepository businessProfileRepository;
+    private final DeliveryPartnerProfileRepository deliveryPartnerProfileRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final JwtProperties jwtProperties;
@@ -82,6 +92,9 @@ public class AuthService {
             ExpertRepository expertRepository,
             SupplierRepository supplierRepository,
             BuyerRepository buyerRepository,
+            FarmerProfileRepository farmerProfileRepository,
+            BusinessProfileRepository businessProfileRepository,
+            DeliveryPartnerProfileRepository deliveryPartnerProfileRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             JwtProperties jwtProperties,
@@ -100,6 +113,9 @@ public class AuthService {
         this.expertRepository = expertRepository;
         this.supplierRepository = supplierRepository;
         this.buyerRepository = buyerRepository;
+        this.farmerProfileRepository = farmerProfileRepository;
+        this.businessProfileRepository = businessProfileRepository;
+        this.deliveryPartnerProfileRepository = deliveryPartnerProfileRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.jwtProperties = jwtProperties;
@@ -120,7 +136,7 @@ public class AuthService {
         String requestedRole = req.role().trim().toUpperCase();
         if (!SELF_REGISTERABLE_ROLES.contains(requestedRole)) {
             throw new BusinessValidationException(
-                    "Invalid registration role. Choose FARMER, EXPERT, SUPPLIER, or BUYER.");
+                    "Invalid registration role. Choose FARMER, EXPERT, SUPPLIER, BUYER, WHOLESALE_BUYER, or DELIVERY_PARTNER.");
         }
 
         RoleEntity roleEntity = roleRepository.findByName(requestedRole)
@@ -397,6 +413,7 @@ public class AuthService {
                 roles,
                 user.isActive(),
                 user.isEmailVerified(),
+                user.isMustChangePassword(),
                 user.getLastLoginAt());
     }
 
@@ -481,8 +498,50 @@ public class AuthService {
                 buyer.setVerificationStatus("PENDING");
                 buyerRepository.save(buyer);
             }
+            case "WHOLESALE_BUYER" -> {
+                BuyerEntity buyer = new BuyerEntity();
+                buyer.setUserId(user.getId());
+                buyer.setOrganizationName(req.organizationOrBusinessName() != null && !req.organizationOrBusinessName().isBlank()
+                        ? req.organizationOrBusinessName().trim()
+                        : user.getFullName() + " Enterprises");
+                buyer.setBuyerType("WHOLESALER");
+                buyer.setCity(req.city());
+                buyer.setState(req.state() != null && !req.state().isBlank() ? req.state().trim() : "Telangana");
+                buyer.setVerificationStatus("PENDING");
+                buyerRepository.save(buyer);
+
+                BusinessProfileEntity bp = new BusinessProfileEntity();
+                bp.setUserId(user.getId());
+                bp.setBusinessName(buyer.getOrganizationName());
+                bp.setBusinessType("WHOLESALER");
+                bp.setContactPerson(user.getFullName());
+                bp.setCity(req.city());
+                bp.setState(buyer.getState());
+                bp.setVerificationStatus("PENDING");
+                businessProfileRepository.save(bp);
+            }
+            case "DELIVERY_PARTNER" -> {
+                DeliveryPartnerProfileEntity dp = new DeliveryPartnerProfileEntity();
+                dp.setUserId(user.getId());
+                dp.setCity(req.city());
+                dp.setState(req.state() != null && !req.state().isBlank() ? req.state().trim() : "Telangana");
+                dp.setVerificationStatus("PENDING");
+                dp.setAvailable(true);
+                deliveryPartnerProfileRepository.save(dp);
+            }
             default -> {
-                // FARMER profile uses UserProfileEntity + Farms module
+                FarmerProfileEntity fp = new FarmerProfileEntity();
+                fp.setUserId(user.getId());
+                fp.setFarmBrandName(req.organizationOrBusinessName() != null && !req.organizationOrBusinessName().isBlank()
+                        ? req.organizationOrBusinessName().trim()
+                        : user.getFullName() + " Farms");
+                String baseSlug = fp.getFarmBrandName().toLowerCase()
+                        .replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
+                fp.setStorefrontSlug((baseSlug.isBlank() ? "farm" : baseSlug) + "-" + user.getId().toString().substring(0, 6));
+                fp.setVillage(req.city());
+                fp.setState(req.state() != null && !req.state().isBlank() ? req.state().trim() : "Telangana");
+                fp.setVerificationStatus("PENDING");
+                farmerProfileRepository.save(fp);
             }
         }
     }

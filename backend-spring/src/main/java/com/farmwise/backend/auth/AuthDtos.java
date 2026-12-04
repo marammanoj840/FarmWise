@@ -63,6 +63,7 @@ public final class AuthDtos {
             List<String> roles,
             boolean active,
             boolean emailVerified,
+            boolean mustChangePassword,
             OffsetDateTime lastLoginAt) {
     }
 

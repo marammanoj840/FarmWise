@@ -37,7 +37,7 @@ export function FaqPage() {
       <div className="space-y-3">
         <Badge tone="green">Help Center</Badge>
         <h1 className="font-display text-4xl font-bold">Frequently Asked Questions</h1>
-        <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+        <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
           Clear answers about FarmWise features, data honesty, security, and integrations.
         </p>
       </div>
@@ -51,13 +51,13 @@ export function FaqPage() {
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
                 aria-expanded={isOpen}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold hover:bg-[#F7FAF7] dark:hover:bg-[#132920]"
+                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold hover:bg-[#FAF7F0] dark:hover:bg-[#263B53]"
               >
                 <span>{item.q}</span>
                 <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
               </button>
               {isOpen && (
-                <div className="border-t border-[#DCE5DC] px-5 py-4 text-sm leading-relaxed text-[#4B6358] dark:border-[#203D31] dark:text-[#9EB7AB]">
+                <div className="border-t border-[#E5E1D8] px-5 py-4 text-sm leading-relaxed text-[#667085] dark:border-[#2C415A] dark:text-[#A9B4C4]">
                   {item.a}
                 </div>
               )}

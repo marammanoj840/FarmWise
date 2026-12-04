@@ -85,7 +85,7 @@ export function ExpertPortalPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Agricultural Expert Portal</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Respond to farmer consultation requests, manage appointments, and update credentials.
           </p>
         </div>
@@ -107,15 +107,15 @@ export function ExpertPortalPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="space-y-4 lg:col-span-7">
           <h2 className="inline-flex items-center gap-2 text-lg font-bold">
-            <MessageSquare className="h-5 w-5 text-[#2A8C55]" />
+            <MessageSquare className="h-5 w-5 text-[#F18B45]" />
             Farmer Consultation Requests
           </h2>
           {(consultations || []).map((c) => (
-            <div key={c.id} className="space-y-2.5 rounded-xl border border-[#DCE5DC] p-4 text-sm dark:border-[#203D31]">
+            <div key={c.id} className="space-y-2.5 rounded-xl border border-[#E5E1D8] p-4 text-sm dark:border-[#2C415A]">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-bold">{c.topic}</p>
-                  <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+                  <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
                     Farmer: {c.farmerName} {c.cropName ? `• Crop: ${c.cropName}` : ""} • Urgency: {c.urgency}
                   </p>
                 </div>
@@ -123,7 +123,7 @@ export function ExpertPortalPage() {
               </div>
               <p className="text-xs leading-relaxed">{c.question}</p>
               {c.expertResponse ? (
-                <div className="rounded-lg bg-[#EEF3EE] p-3 text-xs dark:bg-[#152B22]">
+                <div className="rounded-lg bg-[#F5F1E8] p-3 text-xs dark:bg-[#263B53]">
                   <strong>Your Response:</strong> {c.expertResponse}
                 </div>
               ) : (
@@ -133,7 +133,7 @@ export function ExpertPortalPage() {
                     placeholder="Write detailed agronomic guidance..."
                     value={replyDrafts[c.id] || ""}
                     onChange={(e) => setReplyDrafts((p) => ({ ...p, [c.id]: e.target.value }))}
-                    className="w-full rounded-xl border border-[#C9D6CA] p-2.5 text-xs dark:border-[#244337] dark:bg-[#0D1E17]"
+                    className="w-full rounded-xl border border-[#E5E1D8] p-2.5 text-xs dark:border-[#2C415A] dark:bg-[#0F1B2B]"
                   />
                   <Button
                     size="sm"
@@ -148,7 +148,7 @@ export function ExpertPortalPage() {
             </div>
           ))}
           {(!consultations || consultations.length === 0) && (
-            <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">No consultation requests assigned yet.</p>
+            <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">No consultation requests assigned yet.</p>
           )}
         </Card>
 
@@ -156,9 +156,9 @@ export function ExpertPortalPage() {
           <Card className="space-y-3">
             <h2 className="text-lg font-bold">Upcoming Appointments ({appointments?.length ?? 0})</h2>
             {(appointments || []).map((a) => (
-              <div key={a.id} className="rounded-xl border border-[#DCE5DC] p-3 text-xs dark:border-[#203D31]">
+              <div key={a.id} className="rounded-xl border border-[#E5E1D8] p-3 text-xs dark:border-[#2C415A]">
                 <p className="font-bold">{a.farmerName}</p>
-                <p className="text-[#4B6358] dark:text-[#9EB7AB]">
+                <p className="text-[#667085] dark:text-[#A9B4C4]">
                   {formatDateTime(a.scheduledStart)} • {a.meetingMode}
                 </p>
               </div>

@@ -1,8 +1,10 @@
 package com.farmwise.backend.marketprice;
 
+import com.farmwise.backend.marketprice.MarketPriceService.MandiComparisonResponse;
 import com.farmwise.backend.marketprice.MarketPriceService.MarketPriceFeedResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.math.BigDecimal;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,5 +29,14 @@ public class MarketPriceController {
             @RequestParam(required = false) String state,
             @RequestParam(required = false) String market) {
         return ResponseEntity.ok(marketPriceService.searchPrices(commodity, state, market));
+    }
+
+    @GetMapping("/compare")
+    @Operation(summary = "Compare a direct farmer price against reference mandi modal price")
+    public ResponseEntity<MandiComparisonResponse> compare(
+            @RequestParam String commodity,
+            @RequestParam BigDecimal farmerPriceInr,
+            @RequestParam(required = false) String state) {
+        return ResponseEntity.ok(marketPriceService.compareFarmerVsMandi(commodity, farmerPriceInr, state));
     }
 }

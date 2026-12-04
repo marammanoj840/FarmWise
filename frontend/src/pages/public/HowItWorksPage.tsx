@@ -13,7 +13,7 @@ const STEPS = [
   {
     num: "Step 02",
     title: "Digitize Farms, Soil & Crop Cycles",
-    desc: "Add your land holdings with village/district/coordinates, upload lab NPK & pH records, and schedule sowing-to-harvest activities.",
+    desc: "Add your land holdings with village/district/coordinates, record manual soil NPK & pH readings, and schedule sowing-to-harvest activities.",
     points: ["Multi-farm & multi-season support", "Cultivation task deadlines", "Inventory auto low-stock alerts"],
   },
   {
@@ -34,9 +34,9 @@ export function HowItWorksPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-14 sm:px-6 lg:px-8">
       <div className="max-w-3xl space-y-3">
-        <Badge tone="green">Step-by-Step Guide</Badge>
+        <Badge tone="navy">Step-by-Step Guide</Badge>
         <h1 className="font-display text-4xl font-bold sm:text-5xl">How FarmWise Works</h1>
-        <p className="text-base text-[#4B6358] dark:text-[#9EB7AB]">
+        <p className="text-base text-[#667085] dark:text-[#A9B4C4]">
           Designed for simplicity in the field while giving agribusinesses and administrators deep governance controls.
         </p>
       </div>
@@ -46,17 +46,17 @@ export function HowItWorksPage() {
           <Card key={s.num}>
             <div className="grid gap-6 md:grid-cols-12 md:items-center">
               <div className="md:col-span-3">
-                <span className="rounded-full bg-[#EEF3EE] px-3 py-1 text-xs font-bold text-[#10402E] dark:bg-[#173026] dark:text-[#4FD085]">
+                <span className="rounded-full bg-[#F5F1E8] px-3 py-1 text-xs font-bold text-[#17283D] dark:bg-[#263B53] dark:text-[#F18B45]">
                   {s.num}
                 </span>
                 <h2 className="mt-3 text-xl font-bold">{s.title}</h2>
               </div>
               <div className="space-y-3 md:col-span-9">
-                <p className="text-sm leading-relaxed text-[#4B6358] dark:text-[#9EB7AB]">{s.desc}</p>
+                <p className="text-sm leading-relaxed text-[#667085] dark:text-[#A9B4C4]">{s.desc}</p>
                 <div className="flex flex-wrap gap-3">
                   {s.points.map((pt) => (
                     <span key={pt} className="inline-flex items-center gap-1.5 text-xs font-medium">
-                      <CheckCircle2 className="h-4 w-4 text-[#2A8C55] dark:text-[#4FD085]" />
+                      <CheckCircle2 className="h-4 w-4 text-[#F18B45] dark:text-[#F18B45]" />
                       {pt}
                     </span>
                   ))}

@@ -39,7 +39,15 @@ export function formatDateTime(iso?: string | null): string {
 
 export function extractErrorMessage(err: unknown, fallback = "Something went wrong."): string {
   if (!err || typeof err !== "object") return fallback;
-  const anyErr = err as { response?: { data?: { message?: string; fieldErrors?: { field: string; message: string }[] } }; message?: string };
+  const anyErr = err as {
+    code?: string;
+    response?: { status?: number; data?: { message?: string; fieldErrors?: { field: string; message: string }[] } };
+    message?: string;
+  };
+  const status = anyErr.response?.status;
+  if (status === 502 || status === 503 || status === 504 || anyErr.code === "ERR_NETWORK") {
+    return "API server is currently unreachable or starting up. Verify the backend is running on port 8080 and try again.";
+  }
   const data = anyErr.response?.data;
   if (data?.fieldErrors && data.fieldErrors.length > 0) {
     return data.fieldErrors.map((f) => `${f.field}: ${f.message}`).join(" • ");

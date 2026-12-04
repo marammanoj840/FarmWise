@@ -19,7 +19,8 @@ public class StorageService {
 
     /** Allowed entity types for file uploads */
     private static final Set<String> ALLOWED_ENTITY_TYPES = Set.of(
-            "FARM_PHOTO", "CROP_PHOTO", "PRODUCT_IMAGE", "USER_AVATAR", "DOCUMENT");
+            "FARM_PHOTO", "CROP_PHOTO", "PRODUCT_IMAGE", "USER_AVATAR", "DOCUMENT",
+            "DISEASE_IMAGE", "DELIVERY_PROOF", "FARMER_VERIFY_DOC", "DISPUTE_EVIDENCE");
 
     /** Allowed MIME types */
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(

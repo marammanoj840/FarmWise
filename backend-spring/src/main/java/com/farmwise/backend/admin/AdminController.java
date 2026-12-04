@@ -2,6 +2,7 @@ package com.farmwise.backend.admin;
 
 import com.farmwise.backend.admin.AdminDtos.AuditLogItem;
 import com.farmwise.backend.admin.AdminDtos.BroadcastNotificationRequest;
+import com.farmwise.backend.admin.AdminDtos.CategoryUpsertRequest;
 import com.farmwise.backend.admin.AdminDtos.ContactInquiryUpdateRequest;
 import com.farmwise.backend.admin.AdminDtos.ModerationDecisionRequest;
 import com.farmwise.backend.admin.AdminDtos.PlatformStatsResponse;
@@ -11,6 +12,7 @@ import com.farmwise.backend.admin.AdminDtos.UserStatusUpdateRequest;
 import com.farmwise.backend.auth.AuthDtos.UserSummary;
 import com.farmwise.backend.common.MessageResponse;
 import com.farmwise.backend.common.PagedResponse;
+import com.farmwise.backend.marketplace.MarketplaceDtos.CategoryResponse;
 import com.farmwise.backend.marketplace.MarketplaceDtos.ProduceListingResponse;
 import com.farmwise.backend.marketplace.MarketplaceDtos.ProductResponse;
 import com.farmwise.backend.marketplace.MarketplaceDtos.SupplierProfileResponse;
@@ -35,7 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/admin")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
 @Tag(name = "Administration", description = "Platform governance, moderation, user management, audit logs, and health overview")
 public class AdminController {
 
@@ -100,6 +102,36 @@ public class AdminController {
             @Valid @RequestBody ModerationDecisionRequest request,
             HttpServletRequest servletRequest) {
         return ResponseEntity.ok(adminService.verifySupplier(supplierId, request, servletRequest.getRemoteAddr()));
+    }
+
+    @GetMapping("/farmers")
+    @Operation(summary = "List registered farmer storefront profiles")
+    public ResponseEntity<List<com.farmwise.backend.user.UserDtos.FarmerProfileResponse>> farmers() {
+        return ResponseEntity.ok(adminService.listFarmers());
+    }
+
+    @PatchMapping("/farmers/{farmerProfileId}/verify")
+    @Operation(summary = "Verify or reject farmer storefront profile")
+    public ResponseEntity<MessageResponse> verifyFarmer(
+            @PathVariable UUID farmerProfileId,
+            @Valid @RequestBody ModerationDecisionRequest request,
+            HttpServletRequest servletRequest) {
+        return ResponseEntity.ok(adminService.verifyFarmer(farmerProfileId, request, servletRequest.getRemoteAddr()));
+    }
+
+    @GetMapping("/delivery-partners")
+    @Operation(summary = "List delivery partner profiles")
+    public ResponseEntity<List<com.farmwise.backend.user.UserDtos.DeliveryPartnerProfileResponse>> deliveryPartners() {
+        return ResponseEntity.ok(adminService.listDeliveryPartners());
+    }
+
+    @PatchMapping("/delivery-partners/{partnerId}/verify")
+    @Operation(summary = "Approve or reject a delivery partner profile")
+    public ResponseEntity<MessageResponse> verifyDeliveryPartner(
+            @PathVariable UUID partnerId,
+            @Valid @RequestBody ModerationDecisionRequest request,
+            HttpServletRequest servletRequest) {
+        return ResponseEntity.ok(adminService.verifyDeliveryPartner(partnerId, request, servletRequest.getRemoteAddr()));
     }
 
     @GetMapping("/products")
@@ -189,5 +221,29 @@ public class AdminController {
     @Operation(summary = "Get database health and integration configuration status")
     public ResponseEntity<Map<String, Object>> systemHealth() {
         return ResponseEntity.ok(adminService.systemHealthOverview());
+    }
+
+    @GetMapping("/categories")
+    @Operation(summary = "List all marketplace categories including inactive ones")
+    public ResponseEntity<List<CategoryResponse>> categories() {
+        return ResponseEntity.ok(adminService.listAllCategoriesAdmin());
+    }
+
+    @PostMapping("/categories")
+    @Operation(summary = "Create a new marketplace product category")
+    public ResponseEntity<CategoryResponse> createCategory(
+            @Valid @RequestBody CategoryUpsertRequest request,
+            HttpServletRequest servletRequest) {
+        return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
+                .body(adminService.createCategory(request, servletRequest.getRemoteAddr()));
+    }
+
+    @PatchMapping("/categories/{id}")
+    @Operation(summary = "Update or toggle a marketplace category")
+    public ResponseEntity<CategoryResponse> updateCategory(
+            @PathVariable UUID id,
+            @Valid @RequestBody CategoryUpsertRequest request,
+            HttpServletRequest servletRequest) {
+        return ResponseEntity.ok(adminService.updateCategory(id, request, servletRequest.getRemoteAddr()));
     }
 }

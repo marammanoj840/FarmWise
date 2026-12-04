@@ -64,11 +64,14 @@ public class OpenMeteoWeatherProvider implements WeatherProvider {
             String resolvedName = locationName != null && !locationName.isBlank() ? locationName.trim() : "India";
 
             if ((resolvedLat == null || resolvedLon == null) && !resolvedName.isBlank()) {
-                String encoded = URLEncoder.encode(resolvedName, StandardCharsets.UTF_8);
-                String geoUrl = properties.getWeather().getGeocodingUrl()
-                        + "/search?name=" + encoded + "&count=1&language=en&format=json";
-                Map<String, Object> geoRes = restClient.get().uri(geoUrl).retrieve().body(Map.class);
-                if (geoRes != null && geoRes.get("results") instanceof List<?> results && !results.isEmpty()) {
+                List<?> results = queryGeocoding(resolvedName);
+                if ((results == null || results.isEmpty()) && resolvedName.contains(",")) {
+                    String primaryToken = resolvedName.substring(0, resolvedName.indexOf(',')).trim();
+                    if (!primaryToken.isBlank()) {
+                        results = queryGeocoding(primaryToken);
+                    }
+                }
+                if (results != null && !results.isEmpty()) {
                     Object first = results.get(0);
                     if (first instanceof Map<?, ?> m) {
                         resolvedLat = toDouble(m.get("latitude"));
@@ -132,7 +135,7 @@ public class OpenMeteoWeatherProvider implements WeatherProvider {
                     resolvedLon,
                     true,
                     "open-meteo",
-                    "Live weather retrieved from Open-Meteo.",
+                    "Live weather retrieved from Open-Meteo (Current Conditions = Observed; 5-Day Metrics = Forecast).",
                     temp,
                     humidity,
                     rain,
@@ -141,7 +144,10 @@ public class OpenMeteoWeatherProvider implements WeatherProvider {
                     advisory.alertLevel(),
                     advisory.recommendations(),
                     dailyItems,
-                    now);
+                    now,
+                    "LIVE_OBSERVED_AND_FORECAST",
+                    advisory.irrigationAdvice(),
+                    advisory.sprayWindowAdvice());
         } catch (Exception ex) {
             log.warn("Open-Meteo weather lookup unavailable for '{}': {}", locationName, ex.getMessage());
             return unavailable(
@@ -179,7 +185,10 @@ public class OpenMeteoWeatherProvider implements WeatherProvider {
                 "UNAVAILABLE",
                 List.of("Live weather feed is unavailable; verify local conditions visually before spraying or irrigating."),
                 List.of(),
-                now);
+                now,
+                "UNAVAILABLE",
+                "Cannot confirm irrigation skip without live rain/ET0 feed.",
+                "Verify local wind speed and rain before foliar application.");
     }
 
     private List<DailyForecastItem> parseDaily(Object dailyObj) {
@@ -204,24 +213,34 @@ public class OpenMeteoWeatherProvider implements WeatherProvider {
         return items;
     }
 
-    private record AdvisoryResult(String alertLevel, List<String> recommendations) {
+    private record AdvisoryResult(
+            String alertLevel,
+            List<String> recommendations,
+            String irrigationAdvice,
+            String sprayWindowAdvice) {
     }
 
     private AdvisoryResult buildAgronomicAdvisories(
             Double temp, Double humidity, Double rain, Double wind, List<DailyForecastItem> daily) {
         List<String> recs = new ArrayList<>();
         String level = "NORMAL";
+        String sprayAdvice = "Favorable wind & rain window for scheduled foliar applications (early morning or late afternoon recommended).";
+        String irrigationAdvice = "Follow standard crop-stage irrigation interval and verify root-zone moisture.";
 
         if (wind != null && wind >= 20.0) {
             level = "ADVISORY";
+            sprayAdvice = "AVOID SPRAYING: Current wind speed (" + wind + " km/h) creates high spray drift risk.";
             recs.add("Elevated wind speed (" + wind + " km/h): avoid foliar spraying to prevent drift.");
         }
         if (rain != null && rain >= 10.0) {
             level = "WARNING";
+            sprayAdvice = "PAUSE SPRAYING: Active rainfall wash-off will neutralize contact applications.";
+            irrigationAdvice = "SKIP IRRIGATION: Active rainfall (" + rain + " mm) observed; clear field bund drainage.";
             recs.add("Active rainfall (" + rain + " mm): pause irrigation and inspect field drainage channels.");
         }
         if (temp != null && temp >= 38.0) {
             level = "WARNING";
+            irrigationAdvice = "IRRIGATE EARLY/LATE ONLY: High ambient heat (" + temp + " °C) accelerates evaporation loss.";
             recs.add("High heat (" + temp + " °C): schedule irrigation during early morning or evening.");
         }
         if (humidity != null && humidity >= 85.0) {
@@ -236,12 +255,13 @@ public class OpenMeteoWeatherProvider implements WeatherProvider {
                 .mapToDouble(Double::doubleValue)
                 .sum();
         if (upcomingRain >= 25.0) {
+            irrigationAdvice = String.format("DEFER FULL IRRIGATION: 5-day forecast indicates %.1f mm cumulative rainfall.", upcomingRain);
             recs.add(String.format("5-day forecast shows %.1f mm cumulative precipitation; adjust irrigation schedule accordingly.", upcomingRain));
         }
         if (recs.isEmpty()) {
             recs.add("Conditions are generally suitable for routine field scouting and scheduled operations.");
         }
-        return new AdvisoryResult(level, recs);
+        return new AdvisoryResult(level, recs, irrigationAdvice, sprayAdvice);
     }
 
     private static String describeWmoCode(Integer code) {
@@ -258,6 +278,17 @@ public class OpenMeteoWeatherProvider implements WeatherProvider {
             case 95, 96, 99 -> "Thunderstorm";
             default -> "Variable conditions (WMO " + code + ")";
         };
+    }
+
+    private List<?> queryGeocoding(String query) {
+        String encoded = URLEncoder.encode(query, StandardCharsets.UTF_8);
+        String geoUrl = properties.getWeather().getGeocodingUrl()
+                + "/search?name=" + encoded + "&count=1&language=en&format=json";
+        Map<String, Object> geoRes = restClient.get().uri(geoUrl).retrieve().body(Map.class);
+        if (geoRes != null && geoRes.get("results") instanceof List<?> results) {
+            return results;
+        }
+        return List.of();
     }
 
     private static Double toDouble(Object o) {

@@ -1,6 +1,7 @@
 package com.farmwise.backend.marketplace;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,6 +25,11 @@ public final class MarketplaceDtos {
             UUID supplierId,
             String supplierName,
             boolean supplierVerified,
+            String sellerType,
+            UUID farmerId,
+            String farmerName,
+            String storefrontSlug,
+            UUID farmId,
             UUID categoryId,
             String categoryName,
             String name,
@@ -31,9 +37,21 @@ public final class MarketplaceDtos {
             String description,
             String unit,
             BigDecimal priceInr,
+            BigDecimal wholesalePriceInr,
+            int minOrderQty,
             int stockQuantity,
             String brand,
             String imageUrl,
+            List<String> images,
+            LocalDate harvestDate,
+            LocalDate expectedAvailabilityDate,
+            String deliveryOptions,
+            boolean organicVerified,
+            String qualityGrade,
+            String district,
+            String state,
+            double avgRating,
+            int reviewCount,
             String approvalStatus,
             boolean active,
             OffsetDateTime createdAt) {
@@ -47,7 +65,18 @@ public final class MarketplaceDtos {
             @NotNull @DecimalMin("0.01") BigDecimal priceInr,
             @Min(0) int stockQuantity,
             @Size(max = 100) String brand,
-            @Size(max = 500) String imageUrl) {
+            @Size(max = 500) String imageUrl,
+            UUID farmId,
+            @DecimalMin("0.01") BigDecimal wholesalePriceInr,
+            Integer minOrderQty,
+            LocalDate harvestDate,
+            LocalDate expectedAvailabilityDate,
+            @Size(max = 160) String deliveryOptions,
+            Boolean organicClaim,
+            @Size(max = 64) String qualityGrade,
+            @Size(max = 120) String district,
+            @Size(max = 120) String state,
+            List<String> imageUrls) {
     }
 
     public record SupplierProfileResponse(
@@ -80,7 +109,12 @@ public final class MarketplaceDtos {
             int quantity,
             BigDecimal lineTotalInr,
             int availableStock,
-            String imageUrl) {
+            String imageUrl,
+            String sellerType,
+            String sellerName,
+            BigDecimal wholesalePriceInr,
+            int minOrderQty,
+            boolean wholesaleApplied) {
     }
 
     public record CartResponse(
@@ -105,20 +139,63 @@ public final class MarketplaceDtos {
             @NotBlank @Size(max = 100) String shippingCity,
             @NotBlank @Size(max = 100) String shippingState,
             @NotBlank @Size(max = 20) String shippingPostalCode,
-            @Size(max = 1000) String notes) {
+            @Size(max = 1000) String notes,
+            @Size(max = 32) String deliveryMode,
+            @Size(max = 120) String idempotencyKey) {
     }
 
     public record OrderItemResponse(
             UUID id,
             UUID orderId,
+            UUID sellerOrderId,
             UUID productId,
             UUID supplierId,
+            UUID sellerUserId,
+            String sellerType,
             String productName,
             String unit,
             BigDecimal unitPriceInr,
             int quantity,
             BigDecimal lineTotalInr,
             String fulfillmentStatus) {
+    }
+
+    public record SellerOrderResponse(
+            UUID id,
+            UUID orderId,
+            String sellerOrderNumber,
+            UUID sellerUserId,
+            String sellerName,
+            String sellerType,
+            UUID supplierId,
+            BigDecimal subtotalInr,
+            BigDecimal commissionRatePct,
+            BigDecimal commissionAmountInr,
+            BigDecimal netSellerAmountInr,
+            String deliveryMode,
+            String status,
+            String trackingNote,
+            List<OrderItemResponse> items,
+            OffsetDateTime acceptedAt,
+            OffsetDateTime dispatchedAt,
+            OffsetDateTime deliveredAt,
+            OffsetDateTime createdAt,
+            String orderNumber,
+            String paymentStatus,
+            String shippingName,
+            String shippingCity,
+            String shippingState,
+            String shippingAddress,
+            String shippingPostalCode) {
+    }
+
+    public record OrderStatusHistoryDto(
+            UUID id,
+            UUID sellerOrderId,
+            String fromStatus,
+            String toStatus,
+            String reason,
+            OffsetDateTime createdAt) {
     }
 
     public record OrderResponse(
@@ -128,8 +205,13 @@ public final class MarketplaceDtos {
             String paymentStatus,
             String paymentProvider,
             String paymentNotice,
+            BigDecimal subtotalInr,
+            BigDecimal deliveryFeeInr,
+            BigDecimal taxInr,
+            BigDecimal discountInr,
             BigDecimal totalAmountInr,
             String currency,
+            String deliveryMode,
             String shippingName,
             String shippingPhone,
             String shippingAddress,
@@ -138,7 +220,77 @@ public final class MarketplaceDtos {
             String shippingPostalCode,
             String notes,
             List<OrderItemResponse> items,
+            List<SellerOrderResponse> sellerOrders,
+            List<OrderStatusHistoryDto> statusHistory,
             OffsetDateTime createdAt) {
+    }
+
+    public record PaymentVerifyRequest(
+            @NotNull UUID orderId,
+            @NotBlank String providerOrderId,
+            @NotBlank String providerPaymentId,
+            @NotBlank String signature) {
+    }
+
+    public record CancelOrderRequest(@Size(max = 500) String reason) {
+    }
+
+    public record UpdateSellerOrderStatusRequest(
+            @NotBlank @Size(max = 32) String status,
+            @Size(max = 500) String trackingNote) {
+    }
+
+    public record WishlistItemResponse(
+            UUID wishlistId,
+            ProductResponse product,
+            OffsetDateTime savedAt) {
+    }
+
+    public record ProductReviewRequest(
+            @Min(1) @Max(5) int rating,
+            @NotBlank @Size(min = 2, max = 140) String title,
+            @NotBlank @Size(min = 4, max = 2000) String comment) {
+    }
+
+    public record ProductReviewResponse(
+            UUID id,
+            UUID reviewerUserId,
+            String reviewerName,
+            String targetType,
+            UUID targetId,
+            int rating,
+            String title,
+            String comment,
+            OffsetDateTime createdAt) {
+    }
+
+    public record PublicFarmerStorefrontResponse(
+            UUID id,
+            UUID userId,
+            String farmerDisplayName,
+            String farmBrandName,
+            String storefrontSlug,
+            String tagline,
+            String bio,
+            String village,
+            String mandal,
+            String district,
+            String state,
+            String farmingPractices,
+            String bannerImageUrl,
+            boolean verified,
+            boolean organicCertified,
+            boolean supportsFarmerDelivery,
+            boolean supportsFarmgatePickup,
+            double avgRating,
+            int reviewCount,
+            int activeProductCount) {
+    }
+
+    public record PublicFarmerDetailResponse(
+            PublicFarmerStorefrontResponse storefront,
+            List<ProductResponse> products,
+            List<ProductReviewResponse> reviews) {
     }
 
     public record ProduceListingRequest(

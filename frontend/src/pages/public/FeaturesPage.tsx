@@ -35,9 +35,9 @@ export function FeaturesPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-10 px-4 py-14 sm:px-6 lg:px-8">
       <div className="max-w-3xl space-y-3">
-        <Badge tone="green">Platform Capabilities</Badge>
+        <Badge tone="navy">Platform Capabilities</Badge>
         <h1 className="font-display text-4xl font-bold sm:text-5xl">Complete Agricultural Technology Stack</h1>
-        <p className="text-base text-[#4B6358] dark:text-[#9EB7AB]">
+        <p className="text-base text-[#667085] dark:text-[#A9B4C4]">
           Every module is backed by live PostgreSQL persistence, Spring Boot REST APIs, and responsive TypeScript views.
         </p>
       </div>
@@ -45,11 +45,11 @@ export function FeaturesPage() {
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {FEATURES.map((f) => (
           <Card key={f.title}>
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF3EE] text-[#10402E] dark:bg-[#173026] dark:text-[#4FD085]">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5F1E8] text-[#17283D] dark:bg-[#263B53] dark:text-[#F18B45]">
               {f.icon}
             </div>
             <h3 className="text-lg font-bold">{f.title}</h3>
-            <p className="mt-1.5 text-sm text-[#4B6358] dark:text-[#9EB7AB]">{f.desc}</p>
+            <p className="mt-1.5 text-sm text-[#667085] dark:text-[#A9B4C4]">{f.desc}</p>
           </Card>
         ))}
       </div>

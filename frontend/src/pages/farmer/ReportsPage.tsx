@@ -40,7 +40,7 @@ export function ReportsPage() {
       <Breadcrumbs items={[{ label: "Dashboard", to: "/app/farmer" }, { label: "Farm Reports" }]} />
       <div>
         <h1 className="font-display text-3xl font-bold">Farm Reports & Exports</h1>
-        <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+        <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
           Generate clean CSV spreadsheets and formatted A4 PDF summaries directly from your PostgreSQL records.
         </p>
       </div>
@@ -49,11 +49,11 @@ export function ReportsPage() {
         {REPORT_TYPES.map((r) => (
           <Card key={r.type} className="flex flex-col justify-between space-y-4">
             <div>
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF3EE] text-[#10402E] dark:bg-[#173026] dark:text-[#4FD085]">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5F1E8] text-[#17283D] dark:bg-[#263B53] dark:text-[#F18B45]">
                 <FileSpreadsheet className="h-5 w-5" />
               </div>
               <h2 className="text-lg font-bold">{r.title}</h2>
-              <p className="mt-1 text-sm text-[#4B6358] dark:text-[#9EB7AB]">{r.desc}</p>
+              <p className="mt-1 text-sm text-[#667085] dark:text-[#A9B4C4]">{r.desc}</p>
             </div>
             <div className="flex gap-2.5 pt-2">
               <Button

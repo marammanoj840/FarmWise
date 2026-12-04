@@ -52,31 +52,31 @@ export function ContactPage() {
         <div className="space-y-6 lg:col-span-5">
           <Badge tone="green">Get in Touch</Badge>
           <h1 className="font-display text-4xl font-bold">Contact FarmWise</h1>
-          <p className="text-sm leading-relaxed text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm leading-relaxed text-[#667085] dark:text-[#A9B4C4]">
             Questions about onboarding your farm, FPO, agronomy practice, input catalog, or bulk sourcing? Send us a
             note — inquiries are stored directly in our backend administrative inbox.
           </p>
 
           <div className="space-y-4">
             <Card padding="p-4" className="flex items-start gap-3">
-              <Mail className="mt-0.5 h-5 w-5 text-[#2A8C55]" />
+              <Mail className="mt-0.5 h-5 w-5 text-[#F18B45]" />
               <div>
                 <p className="text-sm font-bold">Support & Partnerships</p>
-                <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">support@farmwise.local</p>
+                <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">support@farmwise.local</p>
               </div>
             </Card>
             <Card padding="p-4" className="flex items-start gap-3">
-              <Phone className="mt-0.5 h-5 w-5 text-[#2A8C55]" />
+              <Phone className="mt-0.5 h-5 w-5 text-[#F18B45]" />
               <div>
                 <p className="text-sm font-bold">Farmer Helpdesk Hours</p>
-                <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">Mon–Sat, 09:00 – 18:00 IST</p>
+                <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">Mon–Sat, 09:00 – 18:00 IST</p>
               </div>
             </Card>
             <Card padding="p-4" className="flex items-start gap-3">
-              <MapPin className="mt-0.5 h-5 w-5 text-[#2A8C55]" />
+              <MapPin className="mt-0.5 h-5 w-5 text-[#F18B45]" />
               <div>
                 <p className="text-sm font-bold">Primary Coverage</p>
-                <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">India (INR ₹ default, localization-ready)</p>
+                <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">India (INR ₹ default, localization-ready)</p>
               </div>
             </Card>
           </div>
@@ -86,9 +86,9 @@ export function ContactPage() {
           <Card>
             {submitted ? (
               <div className="space-y-4 py-6 text-center">
-                <CheckCircle2 className="mx-auto h-12 w-12 text-[#2A8C55]" />
+                <CheckCircle2 className="mx-auto h-12 w-12 text-[#F18B45]" />
                 <h2 className="text-2xl font-bold">Inquiry Logged Successfully</h2>
-                <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+                <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
                   Your message has been saved for FarmWise administration review.
                 </p>
                 <Button variant="outline" onClick={() => setSubmitted(false)}>

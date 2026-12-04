@@ -18,17 +18,22 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function getHomePathForRole(role?: string): string {
   switch (role?.toUpperCase()) {
+    case "SUPER_ADMIN":
     case "ADMIN":
       return "/app/admin";
     case "EXPERT":
       return "/app/expert";
     case "SUPPLIER":
       return "/app/supplier";
+    case "WHOLESALE_BUYER":
+      return "/app/wholesale";
+    case "DELIVERY_PARTNER":
+      return "/app/delivery";
     case "BUYER":
       return "/app/buyer";
     case "FARMER":
     default:
-      return "/app/farmer";
+      return "/dashboard";
   }
 }
 

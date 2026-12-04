@@ -43,7 +43,22 @@ public final class SecurityUtils {
         }
         return auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .anyMatch("ROLE_ADMIN"::equals);
+                .anyMatch(a -> "ROLE_ADMIN".equals(a) || "ROLE_SUPER_ADMIN".equals(a));
+    }
+
+    public static boolean isSuperAdmin() {
+        return hasRole("SUPER_ADMIN");
+    }
+
+    public static boolean hasRole(String role) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || role == null) {
+            return false;
+        }
+        String target = "ROLE_" + role.trim().toUpperCase();
+        return auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(target::equals);
     }
 
     public static void assertOwnerOrAdmin(UUID ownerId, String resourceLabel) {

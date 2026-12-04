@@ -36,7 +36,7 @@ export function FarmDetailPage() {
     return (
       <Card>
         <p>Farm not found.</p>
-        <Link to="/app/farms" className="mt-3 inline-block text-sm text-[#2A8C55]">
+        <Link to="/app/farms" className="mt-3 inline-block text-sm text-[#F18B45]">
           Back to farms
         </Link>
       </Card>
@@ -56,7 +56,7 @@ export function FarmDetailPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">{farm.name}</h1>
-          <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-[#667085] dark:text-[#A9B4C4]">
             <MapPin className="h-4 w-4" />
             {farm.location?.villageOrCity}, {farm.location?.district}, {farm.location?.state}
           </p>
@@ -70,7 +70,7 @@ export function FarmDetailPage() {
 
       <div className="grid gap-6 md:grid-cols-3">
         <Card className="space-y-2">
-          <p className="text-xs font-semibold uppercase text-[#4B6358] dark:text-[#9EB7AB]">Land & Soil</p>
+          <p className="text-xs font-semibold uppercase text-[#667085] dark:text-[#A9B4C4]">Land & Soil</p>
           <p className="text-2xl font-bold">
             {farm.landArea} {farm.areaUnit}
           </p>
@@ -78,13 +78,13 @@ export function FarmDetailPage() {
             <Badge tone="green">{farm.soilType}</Badge>
             <Badge tone="blue">{farm.irrigationType}</Badge>
           </div>
-          {farm.description && <p className="pt-2 text-xs text-[#4B6358] dark:text-[#9EB7AB]">{farm.description}</p>}
+          {farm.description && <p className="pt-2 text-xs text-[#667085] dark:text-[#A9B4C4]">{farm.description}</p>}
         </Card>
 
         <Card className="space-y-2 md:col-span-2">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-2 font-bold">
-              <CloudSun className="h-5 w-5 text-[#2A8C55]" />
+              <CloudSun className="h-5 w-5 text-[#F18B45]" />
               Farm Weather & Advisories
             </span>
             <Badge tone={weather?.liveDataAvailable ? "green" : "amber"}>
@@ -93,25 +93,25 @@ export function FarmDetailPage() {
           </div>
           {weather?.liveDataAvailable ? (
             <div className="grid gap-3 pt-2 sm:grid-cols-4">
-              <div className="rounded-xl bg-[#EEF3EE] p-3 dark:bg-[#152B22]">
-                <p className="text-xs text-[#4B6358]">Temperature</p>
+              <div className="rounded-xl bg-[#F5F1E8] p-3 dark:bg-[#263B53]">
+                <p className="text-xs text-[#667085]">Temperature</p>
                 <p className="text-xl font-bold">{weather.temperatureC} °C</p>
               </div>
-              <div className="rounded-xl bg-[#EEF3EE] p-3 dark:bg-[#152B22]">
-                <p className="text-xs text-[#4B6358]">Humidity</p>
+              <div className="rounded-xl bg-[#F5F1E8] p-3 dark:bg-[#263B53]">
+                <p className="text-xs text-[#667085]">Humidity</p>
                 <p className="text-xl font-bold">{weather.humidityPct}%</p>
               </div>
-              <div className="rounded-xl bg-[#EEF3EE] p-3 dark:bg-[#152B22]">
-                <p className="text-xs text-[#4B6358]">Rainfall</p>
+              <div className="rounded-xl bg-[#F5F1E8] p-3 dark:bg-[#263B53]">
+                <p className="text-xs text-[#667085]">Rainfall</p>
                 <p className="text-xl font-bold">{weather.rainfallMm ?? 0} mm</p>
               </div>
-              <div className="rounded-xl bg-[#EEF3EE] p-3 dark:bg-[#152B22]">
-                <p className="text-xs text-[#4B6358]">Wind</p>
+              <div className="rounded-xl bg-[#F5F1E8] p-3 dark:bg-[#263B53]">
+                <p className="text-xs text-[#667085]">Wind</p>
                 <p className="text-xl font-bold">{weather.windSpeedKmh} km/h</p>
               </div>
             </div>
           ) : (
-            <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">{weather?.statusMessage}</p>
+            <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">{weather?.statusMessage}</p>
           )}
         </Card>
       </div>
@@ -119,7 +119,7 @@ export function FarmDetailPage() {
       <Card>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="inline-flex items-center gap-2 text-lg font-bold">
-            <Sprout className="h-5 w-5 text-[#2A8C55]" />
+            <Sprout className="h-5 w-5 text-[#F18B45]" />
             Crops on This Farm
           </h2>
           <Link to="/app/crops">
@@ -131,21 +131,21 @@ export function FarmDetailPage() {
         {crops && crops.items.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {crops.items.map((c) => (
-              <div key={c.id} className="rounded-xl border border-[#DCE5DC] p-4 dark:border-[#203D31]">
+              <div key={c.id} className="rounded-xl border border-[#E5E1D8] p-4 dark:border-[#2C415A]">
                 <div className="flex items-center justify-between">
                   <p className="font-bold">
                     {c.cropName} {c.varietyName ? `(${c.varietyName})` : ""}
                   </p>
                   <Badge tone="green">{c.cultivationStatus}</Badge>
                 </div>
-                <p className="mt-1 text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+                <p className="mt-1 text-xs text-[#667085] dark:text-[#A9B4C4]">
                   Stage: {c.growthStage} • Area: {c.plantedArea} {c.areaUnit} • Sown: {formatDate(c.sowingDate)}
                 </p>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">No crops assigned to this farm yet.</p>
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">No crops assigned to this farm yet.</p>
         )}
       </Card>
     </div>

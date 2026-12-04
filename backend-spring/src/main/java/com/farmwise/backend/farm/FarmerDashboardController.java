@@ -128,7 +128,7 @@ public class FarmerDashboardController {
         long unreadNotifications = notificationRepository.countByUserIdAndReadFalse(farmerId);
 
         WeatherResponse primaryWeather = farms.isEmpty()
-                ? weatherService.lookupLocationWeather("Ludhiana, Punjab", 30.9010, 75.8573)
+                ? null
                 : weatherService.getFarmWeather(farms.get(0).getId());
 
         var priceFeed = marketPriceService.searchPrices(null, null, null);

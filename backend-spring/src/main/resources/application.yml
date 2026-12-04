@@ -47,7 +47,12 @@ springdoc:
 
 app:
   version: 1.0.0
-  seed-demo-data: false
+  admin:
+    bootstrap:
+      email: ${ADMIN_EMAIL:}
+      initial-password: ${ADMIN_INITIAL_PASSWORD:}
+      full-name: ${ADMIN_FULL_NAME:FarmWise Administrator}
+      explicit: ${ADMIN_PROVISION_EXPLICIT:false}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,https://*.netlify.app,https://*.pages.dev,https://*.vercel.app}}
   jwt:
@@ -77,6 +82,7 @@ app:
       provider: ${PAYMENT_PROVIDER:unconfigured}
       key-id: ${PAYMENT_KEY_ID:}
       key-secret: ${PAYMENT_KEY_SECRET:}
+      webhook-secret: ${PAYMENT_WEBHOOK_SECRET:}
     email:
       provider: ${EMAIL_PROVIDER:log}
       from-address: ${SMTP_FROM:noreply@farmwise.local}

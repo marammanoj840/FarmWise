@@ -24,8 +24,8 @@ public final class SoilDtos {
             @DecimalMin("0.0") Double potassium,
             Double organicCarbonPct,
             Double moisturePct,
+            Double ecDsM,
             @Size(max = 40) String fertilityRating,
-            @Size(max = 140) String labName,
             @NotNull LocalDate testDate,
             @Size(max = 2000) String observations) {
     }
@@ -41,11 +41,28 @@ public final class SoilDtos {
             Double potassium,
             Double organicCarbonPct,
             Double moisturePct,
+            Double ecDsM,
             String fertilityRating,
-            String labName,
             LocalDate testDate,
             String observations,
             OffsetDateTime createdAt) {
+    }
+
+    public record SoilHealthAssessment(
+            UUID recordId,
+            UUID farmId,
+            String farmName,
+            String phCategory,
+            String nitrogenStatus,
+            String phosphorusStatus,
+            String potassiumStatus,
+            String organicCarbonStatus,
+            String salinityStatus,
+            String overallHealthSummary,
+            List<String> fertilizerGuidance,
+            List<String> soilImprovementActions,
+            List<String> suitableCropExamples,
+            String disclaimer) {
     }
 
     public record CropObservationRequest(

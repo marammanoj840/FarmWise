@@ -71,7 +71,7 @@ public class SecurityConfig {
                                 "/api/v1/auth/reset-password",
                                 "/api/v1/auth/verify-email")
                         .permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/public/contact")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/public/contact", "/api/v1/payments/webhook")
                         .permitAll()
                         .requestMatchers(
                                 HttpMethod.GET,
@@ -86,10 +86,14 @@ public class SecurityConfig {
                                 "/api/v1/experts/{id}",
                                 "/api/v1/soil/knowledge/**",
                                 "/api/v1/crops/catalog/**",
-                                "/api/v1/weather/lookup")
+                                "/api/v1/weather/lookup",
+                                "/api/v1/deliveries/zones",
+                                "/api/v1/recommendations/profiles",
+                                "/api/v1/farmers/*/reviews",
+                                "/api/v1/reviews/**")
                         .permitAll()
                         .requestMatchers("/api/v1/admin/**")
-                        .hasRole("ADMIN")
+                        .hasAnyRole("ADMIN", "SUPER_ADMIN")
                         .anyRequest()
                         .authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

@@ -1,5 +1,13 @@
-export type UserRole = "FARMER" | "EXPERT" | "SUPPLIER" | "BUYER" | "ADMIN";
-export type SupportedLocale = "en" | "hi" | "pa" | "mr" | "ta";
+export type UserRole =
+  | "SUPER_ADMIN"
+  | "ADMIN"
+  | "FARMER"
+  | "EXPERT"
+  | "SUPPLIER"
+  | "BUYER"
+  | "WHOLESALE_BUYER"
+  | "DELIVERY_PARTNER";
+export type SupportedLocale = "en" | "te" | "hi" | "pa" | "mr" | "ta";
 
 export interface PagedResponse<T> {
   items: T[];
@@ -33,6 +41,7 @@ export interface UserSummary {
   roles: string[];
   active: boolean;
   emailVerified: boolean;
+  mustChangePassword?: boolean;
   lastLoginAt?: string;
 }
 
@@ -71,6 +80,7 @@ export interface SessionItem {
 export interface FarmLocation {
   addressLine?: string;
   villageOrCity: string;
+  mandal?: string;
   district: string;
   state: string;
   country?: string;
@@ -285,6 +295,9 @@ export interface WeatherResponse {
   recommendations: string[];
   dailyForecast: DailyForecastItem[];
   observedAt: string;
+  dataFreshnessLabel?: string;
+  irrigationAdvice?: string;
+  sprayWindowAdvice?: string;
 }
 
 export interface SoilRecord {
@@ -298,11 +311,28 @@ export interface SoilRecord {
   potassium?: number;
   organicCarbonPct?: number;
   moisturePct?: number;
+  ecDsM?: number;
   fertilityRating?: string;
-  labName?: string;
   testDate: string;
   observations?: string;
   createdAt: string;
+}
+
+export interface SoilHealthAssessment {
+  recordId: string;
+  farmId: string;
+  farmName: string;
+  phCategory: string;
+  nitrogenStatus: string;
+  phosphorusStatus: string;
+  potassiumStatus: string;
+  organicCarbonStatus: string;
+  salinityStatus: string;
+  overallHealthSummary: string;
+  fertilizerGuidance: string[];
+  soilImprovementActions: string[];
+  suitableCropExamples: string[];
+  disclaimer: string;
 }
 
 export interface CropObservation {
@@ -388,13 +418,19 @@ export interface ProductCategory {
   slug: string;
   description?: string;
   iconName: string;
+  active?: boolean;
 }
 
 export interface Product {
   id: string;
-  supplierId: string;
+  supplierId?: string;
   supplierName: string;
   supplierVerified: boolean;
+  sellerType?: string;
+  farmerId?: string;
+  farmerName?: string;
+  storefrontSlug?: string;
+  farmId?: string;
   categoryId: string;
   categoryName: string;
   name: string;
@@ -402,9 +438,21 @@ export interface Product {
   description: string;
   unit: string;
   priceInr: number;
+  wholesalePriceInr?: number;
+  minOrderQty?: number;
   stockQuantity: number;
   brand?: string;
   imageUrl?: string;
+  images?: string[];
+  harvestDate?: string;
+  expectedAvailabilityDate?: string;
+  deliveryOptions?: string;
+  organicVerified?: boolean;
+  qualityGrade?: string;
+  district?: string;
+  state?: string;
+  avgRating?: number;
+  reviewCount?: number;
   approvalStatus: string;
   active: boolean;
   createdAt: string;
@@ -432,6 +480,11 @@ export interface CartItem {
   lineTotalInr: number;
   availableStock: number;
   imageUrl?: string;
+  sellerType?: string;
+  sellerName?: string;
+  wholesalePriceInr?: number;
+  minOrderQty?: number;
+  wholesaleApplied?: boolean;
 }
 
 export interface Cart {
@@ -446,14 +499,55 @@ export interface Cart {
 export interface OrderItem {
   id: string;
   orderId: string;
+  sellerOrderId?: string;
   productId?: string;
-  supplierId: string;
+  supplierId?: string;
+  sellerUserId?: string;
+  sellerType?: string;
   productName: string;
   unit: string;
   unitPriceInr: number;
   quantity: number;
   lineTotalInr: number;
   fulfillmentStatus: string;
+}
+
+export interface SellerOrder {
+  id: string;
+  orderId: string;
+  sellerOrderNumber: string;
+  sellerUserId: string;
+  sellerName: string;
+  sellerType: string;
+  supplierId?: string;
+  subtotalInr: number;
+  commissionRatePct: number;
+  commissionAmountInr: number;
+  netSellerAmountInr: number;
+  deliveryMode: string;
+  status: string;
+  trackingNote?: string;
+  items: OrderItem[];
+  acceptedAt?: string;
+  dispatchedAt?: string;
+  deliveredAt?: string;
+  createdAt: string;
+  orderNumber?: string;
+  paymentStatus?: string;
+  shippingName?: string;
+  shippingCity?: string;
+  shippingState?: string;
+  shippingAddress?: string;
+  shippingPostalCode?: string;
+}
+
+export interface OrderStatusHistoryItem {
+  id: string;
+  sellerOrderId?: string;
+  fromStatus?: string;
+  toStatus: string;
+  reason?: string;
+  createdAt: string;
 }
 
 export interface Order {
@@ -463,8 +557,13 @@ export interface Order {
   paymentStatus: string;
   paymentProvider: string;
   paymentNotice: string;
+  subtotalInr?: number;
+  deliveryFeeInr?: number;
+  taxInr?: number;
+  discountInr?: number;
   totalAmountInr: number;
   currency: string;
+  deliveryMode?: string;
   shippingName: string;
   shippingPhone: string;
   shippingAddress: string;
@@ -473,6 +572,8 @@ export interface Order {
   shippingPostalCode: string;
   notes?: string;
   items: OrderItem[];
+  sellerOrders?: SellerOrder[];
+  statusHistory?: OrderStatusHistoryItem[];
   createdAt: string;
 }
 
@@ -644,4 +745,444 @@ export interface AdminStats {
   totalExperts: number;
   totalSuppliers: number;
   openContactInquiries: number;
+}
+
+export interface AgronomyProfileSummary {
+  id: string;
+  cropName: string;
+  category: string;
+  priorityStates: string;
+  suitableSoilTypes: string;
+  waterRequirement: string;
+  seasons: string;
+  sowingWindow: string;
+  durationDaysMin: number;
+  durationDaysMax: number;
+}
+
+export interface RecommendationItem {
+  id: string;
+  rankOrder: number;
+  cropName: string;
+  category: string;
+  suitabilityScore: number;
+  soilCompatibility: string;
+  climateCompatibility: string;
+  waterCompatibility: string;
+  explanation: string;
+  sowingWindow: string;
+  cropDuration: string;
+  waterRequirement: string;
+  nutrientRequirements: string;
+  estYieldRange: string;
+  cultivationCostRange: string;
+  indicativeSellingPrice: string;
+  indicativeRevenueRange: string;
+  estProfitRange: string;
+  majorRisks: string;
+  limitations: string;
+}
+
+export interface CropRecommendation {
+  id: string;
+  farmId?: string;
+  state: string;
+  district: string;
+  mandal?: string;
+  village?: string;
+  latitude?: number;
+  longitude?: number;
+  farmSize: number;
+  areaUnit: string;
+  soilType: string;
+  soilPh?: number;
+  nitrogen?: number;
+  phosphorus?: number;
+  potassium?: number;
+  ecDsM?: number;
+  organicCarbonPct?: number;
+  previousCrop?: string;
+  currentCrop?: string;
+  irrigationAvailable: boolean;
+  waterSource?: string;
+  waterAvailability?: string;
+  irrigationMethod?: string;
+  season: string;
+  plannedSowingDate?: string;
+  budgetInr?: number;
+  investmentPreference?: string;
+  riskPreference?: string;
+  laborAvailability?: string;
+  weatherSummary?: string;
+  weatherProvider?: string;
+  missingDataNotes?: string;
+  assumptions: string[];
+  dataSources: string[];
+  disclaimer: string;
+  recommendations: RecommendationItem[];
+  createdAt: string;
+}
+
+export interface CropDiagnosis {
+  id: string;
+  farmId?: string;
+  farmCropId?: string;
+  cropName: string;
+  imageFileId?: string;
+  imageUrl: string;
+  symptomsNote?: string;
+  providerName: string;
+  aiConfigured: boolean;
+  diagnosisStatus: string;
+  predictedIssue: string;
+  confidenceScore: number;
+  severity: string;
+  explanation: string;
+  safeGuidance: string;
+  recommendedNextSteps: string;
+  disclaimer: string;
+  createdAt: string;
+}
+
+export interface CalendarMilestone {
+  stage: string;
+  targetDate: string;
+  activity: string;
+  completed: boolean;
+}
+
+export interface CropCalendar {
+  id: string;
+  farmId?: string;
+  cropName: string;
+  season: string;
+  sowingStart: string;
+  sowingEnd: string;
+  expectedHarvestStart: string;
+  expectedHarvestEnd: string;
+  milestones: CalendarMilestone[];
+  status: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface LaborRecord {
+  id: string;
+  farmId: string;
+  farmCropId?: string;
+  workDate: string;
+  taskType: string;
+  workerCount: number;
+  hoursWorked: number;
+  wageTotalInr: number;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface ProductReview {
+  id: string;
+  reviewerUserId: string;
+  reviewerName: string;
+  targetType: string;
+  targetId: string;
+  rating: number;
+  title: string;
+  comment: string;
+  createdAt: string;
+}
+
+export interface WishlistItem {
+  wishlistId: string;
+  product: Product;
+  savedAt: string;
+}
+
+export interface PublicFarmerStorefront {
+  id: string;
+  userId: string;
+  farmerDisplayName: string;
+  farmBrandName: string;
+  storefrontSlug: string;
+  tagline?: string;
+  bio?: string;
+  village?: string;
+  mandal?: string;
+  district?: string;
+  state: string;
+  farmingPractices?: string;
+  bannerImageUrl?: string;
+  verified: boolean;
+  organicCertified: boolean;
+  supportsFarmerDelivery: boolean;
+  supportsFarmgatePickup: boolean;
+  avgRating: number;
+  reviewCount: number;
+  activeProductCount: number;
+}
+
+export interface PublicFarmerDetail {
+  storefront: PublicFarmerStorefront;
+  products: Product[];
+  reviews: ProductReview[];
+}
+
+export interface FarmerProfile {
+  id: string;
+  userId: string;
+  farmerName: string;
+  farmBrandName: string;
+  storefrontSlug: string;
+  tagline?: string;
+  bio?: string;
+  village?: string;
+  mandal?: string;
+  district?: string;
+  state: string;
+  farmingPractices?: string;
+  bannerImageUrl?: string;
+  verificationStatus: string;
+  verified: boolean;
+  organicCertified: boolean;
+  supportsFarmerDelivery: boolean;
+  supportsFarmgatePickup: boolean;
+  avgRating: number;
+  reviewCount: number;
+  createdAt: string;
+}
+
+export interface BusinessProfile {
+  id: string;
+  userId: string;
+  businessName: string;
+  businessType: string;
+  gstin?: string;
+  fssaiLicense?: string;
+  contactPerson?: string;
+  city?: string;
+  district?: string;
+  state: string;
+  verificationStatus: string;
+}
+
+export interface DeliveryPartnerProfile {
+  id: string;
+  userId: string;
+  partnerName: string;
+  vehicleType: string;
+  vehicleNumber?: string;
+  serviceDistricts: string;
+  city?: string;
+  state: string;
+  verificationStatus: string;
+  available: boolean;
+  completedDeliveries: number;
+}
+
+export interface UserAddress {
+  id: string;
+  label?: string;
+  recipientName: string;
+  phone: string;
+  addressLine: string;
+  villageOrMandal?: string;
+  district: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  latitude?: number;
+  longitude?: number;
+  defaultAddress: boolean;
+}
+
+export interface FarmerEarningsSummary {
+  totalGrossInr: number;
+  totalCommissionInr: number;
+  pendingSettlementInr: number;
+  settledInr: number;
+  earnings: {
+    id: string;
+    sellerOrderId: string;
+    grossAmountInr: number;
+    commissionRatePct: number;
+    commissionAmountInr: number;
+    refundAdjustmentInr: number;
+    netPayableInr: number;
+    settlementStatus: string;
+    payoutId?: string;
+    createdAt: string;
+  }[];
+}
+
+export interface Payout {
+  id: string;
+  sellerUserId: string;
+  sellerName: string;
+  payoutReference: string;
+  amountInr: number;
+  payoutMethod: string;
+  status: string;
+  processedAt?: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface Refund {
+  id: string;
+  orderId: string;
+  sellerOrderId?: string;
+  amountInr: number;
+  reason: string;
+  status: string;
+  providerRefundId?: string;
+  processedAt?: string;
+  createdAt: string;
+}
+
+export interface PaymentTransaction {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  provider: string;
+  providerOrderId?: string;
+  providerPaymentId?: string;
+  amountInr: number;
+  currency: string;
+  status: string;
+  signatureVerified: boolean;
+  statusNote?: string;
+  createdAt: string;
+}
+
+export interface DeliveryZone {
+  id: string;
+  zoneName: string;
+  district: string;
+  state: string;
+  baseFeeInr: number;
+  estimatedHours: number;
+  active: boolean;
+}
+
+export interface DeliveryAssignment {
+  id: string;
+  sellerOrderId: string;
+  orderId: string;
+  deliveryPartnerUserId?: string;
+  deliveryPartnerName?: string;
+  deliveryMode: string;
+  pickupAddress: string;
+  dropAddress: string;
+  district?: string;
+  state?: string;
+  status: string;
+  scheduledPickupAt?: string;
+  pickedUpAt?: string;
+  deliveredAt?: string;
+  notes?: string;
+  history: {
+    id: string;
+    status: string;
+    updatedByUserId?: string;
+    notes?: string;
+    createdAt: string;
+  }[];
+  proofs: {
+    id: string;
+    fileId?: string;
+    imageUrl: string;
+    receiverName?: string;
+    notes?: string;
+    createdAt: string;
+  }[];
+  createdAt: string;
+}
+
+export interface Quotation {
+  id: string;
+  quotationNumber: string;
+  buyerUserId: string;
+  buyerName: string;
+  businessName?: string;
+  farmerUserId: string;
+  farmerName: string;
+  status: string;
+  currency: string;
+  totalProposedInr: number;
+  totalAgreedInr?: number;
+  deliveryMode: string;
+  deliveryAddress: string;
+  validUntil?: string;
+  convertedOrderId?: string;
+  notes?: string;
+  items: {
+    id: string;
+    productId: string;
+    productName: string;
+    unit: string;
+    requestedQuantity: number;
+    proposedUnitPriceInr: number;
+    quotedUnitPriceInr?: number;
+    lineTotalInr: number;
+  }[];
+  messages: {
+    id: string;
+    senderUserId: string;
+    senderName: string;
+    senderRole: string;
+    offeredTotalInr?: number;
+    message: string;
+    createdAt: string;
+  }[];
+  createdAt: string;
+}
+
+export interface RecurringOrder {
+  id: string;
+  buyerUserId: string;
+  buyerName: string;
+  farmerUserId: string;
+  farmerName: string;
+  productId: string;
+  productName: string;
+  quantity: number;
+  unit: string;
+  frequency: string;
+  nextDeliveryDate: string;
+  agreedUnitPriceInr: number;
+  status: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface SupportTicket {
+  id: string;
+  ticketNumber: string;
+  userId: string;
+  userName: string;
+  orderId?: string;
+  category: string;
+  priority: string;
+  subject: string;
+  description: string;
+  status: string;
+  adminResponse?: string;
+  resolvedAt?: string;
+  createdAt: string;
+}
+
+export interface OrderDispute {
+  id: string;
+  disputeNumber: string;
+  orderId: string;
+  sellerOrderId?: string;
+  raisedByUserId: string;
+  raisedByName: string;
+  reason: string;
+  description: string;
+  evidenceUrl?: string;
+  status: string;
+  resolutionOutcome?: string;
+  resolutionNote?: string;
+  resolvedAt?: string;
+  createdAt: string;
 }

@@ -67,13 +67,13 @@ export function DataTable<T>({
     <div className="space-y-3">
       {searchableText && (
         <div className="relative max-w-sm">
-          <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#6B8277]" />
+          <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#667085]" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={searchPlaceholder}
-            className="min-h-11 w-full rounded-xl border border-[#C9D6CA] bg-white pl-10 pr-4 text-sm focus:border-[#2A8C55] focus:outline-none dark:border-[#244337] dark:bg-[#0D1E17]"
+            className="min-h-11 w-full rounded-xl border border-[#E5E1D8] bg-white pl-10 pr-4 text-sm text-[#17283D] focus:border-[#F18B45] focus:outline-none focus:ring-2 focus:ring-[#F18B45]/25 dark:border-[#2C415A] dark:bg-[#17283D] dark:text-[#F5F1E8]"
           />
         </div>
       )}
@@ -81,9 +81,9 @@ export function DataTable<T>({
       {processed.length === 0 ? (
         <EmptyState title={emptyTitle} description={emptyDescription} />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-[#DCE5DC] dark:border-[#203D31]">
-          <table className="min-w-full divide-y divide-[#DCE5DC] text-left text-sm dark:divide-[#203D31]">
-            <thead className="bg-[#EEF3EE] text-xs font-semibold uppercase tracking-wider text-[#334F43] dark:bg-[#132920] dark:text-[#9EB7AB]">
+        <div className="overflow-x-auto rounded-xl border border-[#E5E1D8] dark:border-[#2C415A]">
+          <table className="min-w-full divide-y divide-[#E5E1D8] text-left text-sm dark:divide-[#2C415A]">
+            <thead className="bg-[#EFEAE0] text-xs font-semibold uppercase tracking-wider text-[#17283D] dark:bg-[#263B53] dark:text-[#D9E1EC]">
               <tr>
                 {columns.map((col) => (
                   <th key={col.key} className={`px-4 py-3 ${col.className || ""}`}>
@@ -91,7 +91,7 @@ export function DataTable<T>({
                       <button
                         type="button"
                         onClick={() => toggleSort(col.key)}
-                        className="inline-flex items-center gap-1 hover:text-[#10402E] dark:hover:text-white"
+                        className="inline-flex items-center gap-1 hover:text-[#F18B45] dark:hover:text-[#F18B45]"
                       >
                         {col.header}
                         <ArrowUpDown className="h-3.5 w-3.5" />
@@ -103,9 +103,9 @@ export function DataTable<T>({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E9EFE9] bg-white dark:divide-[#1A352A] dark:bg-[#0F211A]">
+            <tbody className="divide-y divide-[#EFEAE0] bg-white dark:divide-[#263B53] dark:bg-[#17283D]">
               {processed.map((row) => (
-                <tr key={rowKey(row)} className="hover:bg-[#F7FAF7] dark:hover:bg-[#132920]">
+                <tr key={rowKey(row)} className="hover:bg-[#FAF7F0] dark:hover:bg-[#1E324B]">
                   {columns.map((col) => (
                     <td key={col.key} className={`px-4 py-3.5 align-middle ${col.className || ""}`}>
                       {col.render(row)}

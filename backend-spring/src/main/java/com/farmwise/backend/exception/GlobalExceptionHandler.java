@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -142,6 +143,17 @@ public class GlobalExceptionHandler {
                 HttpStatus.NOT_FOUND,
                 "not_found",
                 "Requested endpoint was not found.",
+                request.getRequestURI(),
+                List.of());
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiErrorResponse> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+        return buildError(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "method_not_allowed",
+                ex.getMessage(),
                 request.getRequestURI(),
                 List.of());
     }

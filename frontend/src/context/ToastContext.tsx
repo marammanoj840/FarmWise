@@ -29,7 +29,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const toast = useCallback(
     (type: ToastType, title: string, message?: string) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setItems((prev) => [...prev.slice(-4), { id, type, title, message }]);
+      setItems((prev) => {
+        const deduped = prev.filter((item) => !(item.type === type && item.title === title && item.message === message));
+        return [...deduped.slice(-3), { id, type, title, message }];
+      });
       setTimeout(() => dismiss(id), 4500);
     },
     [dismiss],
@@ -52,12 +55,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((item) => {
           const colors =
             item.type === "success"
-              ? "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-100"
+              ? "border-[#2F8F83]/40 bg-[#F2FAF8] text-[#17283D] dark:border-[#2F8F83]/60 dark:bg-[#17283D] dark:text-[#F5F1E8]"
               : item.type === "error"
-                ? "border-red-300 bg-red-50 text-red-950 dark:border-red-800 dark:bg-red-950/90 dark:text-red-100"
+                ? "border-[#C94A4A]/40 bg-red-50 text-[#7A2323] dark:border-[#C94A4A]/60 dark:bg-[#261D24] dark:text-red-100"
                 : item.type === "warning"
-                  ? "border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/90 dark:text-amber-100"
-                  : "border-emerald-200 bg-white text-slate-900 dark:border-emerald-900 dark:bg-slate-900 dark:text-slate-100";
+                  ? "border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-700 dark:bg-[#2B261C] dark:text-amber-100"
+                  : "border-[#E5E1D8] bg-white text-[#17283D] dark:border-[#2C415A] dark:bg-[#17283D] dark:text-[#F5F1E8]";
 
           return (
             <div
@@ -66,11 +69,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               className={`flex items-start gap-3 rounded-xl border p-3.5 shadow-lg backdrop-blur transition-all ${colors}`}
             >
               {item.type === "success" ? (
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#2F8F83] dark:text-[#45B1A3]" />
               ) : item.type === "error" ? (
-                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#C94A4A] dark:text-red-400" />
               ) : (
-                <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#F18B45]" />
               )}
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">{item.title}</p>

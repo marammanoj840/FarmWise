@@ -123,7 +123,7 @@ export function FinancePage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Farm Expenses & Finance (INR ₹)</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Track crop-wise expenses, harvest revenues, and farm P&L statements.
           </p>
         </div>
@@ -146,19 +146,19 @@ export function FinancePage() {
       {/* Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
-          <p className="text-xs font-semibold uppercase text-[#4B6358]">Recorded Income</p>
-          <p className="mt-2 font-display text-3xl font-bold text-emerald-700 dark:text-emerald-400">
+          <p className="text-xs font-semibold uppercase text-[#667085]">Recorded Income</p>
+          <p className="mt-2 font-display text-3xl font-bold text-[#2F8F83] dark:text-[#45B1A3]">
             {formatCurrencyINR(summary?.totalIncomeInr)}
           </p>
         </Card>
         <Card>
-          <p className="text-xs font-semibold uppercase text-[#4B6358]">Recorded Expenses</p>
+          <p className="text-xs font-semibold uppercase text-[#667085]">Recorded Expenses</p>
           <p className="mt-2 font-display text-3xl font-bold text-red-700 dark:text-red-400">
             {formatCurrencyINR(summary?.totalExpensesInr)}
           </p>
         </Card>
         <Card>
-          <p className="text-xs font-semibold uppercase text-[#4B6358]">Net Profit / Loss</p>
+          <p className="text-xs font-semibold uppercase text-[#667085]">Net Profit / Loss</p>
           <p className="mt-2 font-display text-3xl font-bold">{formatCurrencyINR(summary?.netProfitLossInr)}</p>
         </Card>
       </div>
@@ -183,13 +183,13 @@ export function FinancePage() {
                   <YAxis fontSize={12} />
                   <Tooltip />
                   <Legend />
-                  <Bar dataKey="Income" fill="#2A8C55" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="Expenses" fill="#D97706" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="Income" fill="#2F8F83" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="Expenses" fill="#F18B45" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className="text-sm text-[#4B6358]">Add farms and transactions to visualize farm-level P&L.</p>
+            <p className="text-sm text-[#667085]">Add farms and transactions to visualize farm-level P&L.</p>
           )}
         </Card>
 
@@ -197,10 +197,10 @@ export function FinancePage() {
           <h2 className="mb-3 text-lg font-bold">Crop-Wise Net Summary</h2>
           <div className="space-y-2.5">
             {(summary?.byCrop || []).map((c) => (
-              <div key={c.farmCropId} className="flex items-center justify-between rounded-xl bg-[#EEF3EE] p-3 text-xs dark:bg-[#152B22]">
+              <div key={c.farmCropId} className="flex items-center justify-between rounded-xl bg-[#F5F1E8] p-3 text-xs dark:bg-[#263B53]">
                 <div>
                   <p className="font-bold">{c.cropName}</p>
-                  <p className="text-[#4B6358] dark:text-[#9EB7AB]">
+                  <p className="text-[#667085] dark:text-[#A9B4C4]">
                     In: {formatCurrencyINR(c.totalIncomeInr)} • Out: {formatCurrencyINR(c.totalExpensesInr)}
                   </p>
                 </div>
@@ -210,7 +210,7 @@ export function FinancePage() {
               </div>
             ))}
             {(!summary?.byCrop || summary.byCrop.length === 0) && (
-              <p className="text-sm text-[#4B6358]">No crop-linked financial records yet.</p>
+              <p className="text-sm text-[#667085]">No crop-linked financial records yet.</p>
             )}
           </div>
         </Card>
@@ -222,10 +222,10 @@ export function FinancePage() {
           <h2 className="mb-3 text-lg font-bold">Expense Ledger</h2>
           <div className="space-y-2.5">
             {(expenses?.items || []).map((e) => (
-              <div key={e.id} className="flex items-center justify-between border-b border-[#E9EFE9] pb-2.5 last:border-0 dark:border-[#1D392E]">
+              <div key={e.id} className="flex items-center justify-between border-b border-[#E5E1D8] pb-2.5 last:border-0 dark:border-[#2C415A]">
                 <div>
                   <p className="text-sm font-semibold">{e.title}</p>
-                  <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+                  <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
                     {e.category} • {formatDate(e.expenseDate)} {e.farmName ? `• ${e.farmName}` : ""}
                   </p>
                 </div>
@@ -249,15 +249,15 @@ export function FinancePage() {
           <h2 className="mb-3 text-lg font-bold">Income Ledger</h2>
           <div className="space-y-2.5">
             {(income?.items || []).map((i) => (
-              <div key={i.id} className="flex items-center justify-between border-b border-[#E9EFE9] pb-2.5 last:border-0 dark:border-[#1D392E]">
+              <div key={i.id} className="flex items-center justify-between border-b border-[#E5E1D8] pb-2.5 last:border-0 dark:border-[#2C415A]">
                 <div>
                   <p className="text-sm font-semibold">{i.title}</p>
-                  <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+                  <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
                     {i.category} • {formatDate(i.incomeDate)} {i.buyerName ? `• ${i.buyerName}` : ""}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                  <span className="text-sm font-bold text-[#2F8F83] dark:text-[#45B1A3]">
                     +{formatCurrencyINR(i.amountInr)}
                   </span>
                   <Button

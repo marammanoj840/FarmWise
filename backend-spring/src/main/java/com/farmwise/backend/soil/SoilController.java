@@ -4,6 +4,7 @@ import com.farmwise.backend.common.MessageResponse;
 import com.farmwise.backend.common.PagedResponse;
 import com.farmwise.backend.soil.SoilDtos.CropObservationRequest;
 import com.farmwise.backend.soil.SoilDtos.CropObservationResponse;
+import com.farmwise.backend.soil.SoilDtos.SoilHealthAssessment;
 import com.farmwise.backend.soil.SoilDtos.SoilRecordRequest;
 import com.farmwise.backend.soil.SoilDtos.SoilRecordResponse;
 import com.farmwise.backend.soil.SoilDtos.SuitabilityReport;
@@ -54,6 +55,12 @@ public class SoilController {
     @Operation(summary = "Delete a soil test record")
     public ResponseEntity<MessageResponse> deleteSoilRecord(@PathVariable UUID id) {
         return ResponseEntity.ok(soilService.deleteSoilRecord(id));
+    }
+
+    @GetMapping("/records/{id}/analyze")
+    @Operation(summary = "Get automated farmer-friendly soil health, NPK, pH, and fertilizer guidance")
+    public ResponseEntity<SoilHealthAssessment> analyzeSoilRecord(@PathVariable UUID id) {
+        return ResponseEntity.ok(soilService.analyzeSoilRecord(id));
     }
 
     @GetMapping("/observations")

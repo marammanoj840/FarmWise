@@ -37,7 +37,7 @@ export function MarketPricesPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Mandi Market Price Intelligence</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Compare commodity min, modal, and max prices across Indian mandis (INR per Quintal).
           </p>
         </div>
@@ -77,7 +77,7 @@ export function MarketPricesPage() {
             value={marketFilter}
             onChange={(e) => setMarketFilter(e.target.value)}
           />
-          <Search className="pointer-events-none absolute right-3.5 top-10 h-4 w-4 text-[#6B8277]" />
+          <Search className="pointer-events-none absolute right-3.5 top-10 h-4 w-4 text-[#667085]" />
         </div>
       </Card>
 
@@ -88,7 +88,7 @@ export function MarketPricesPage() {
           {chartData.length > 0 && (
             <Card>
               <div className="mb-4 flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-[#2A8C55]" />
+                <TrendingUp className="h-5 w-5 text-[#F18B45]" />
                 <h2 className="text-lg font-bold">Price Comparison Across Mandis (INR ₹)</h2>
               </div>
               <div className="h-72 w-full">
@@ -99,9 +99,9 @@ export function MarketPricesPage() {
                     <YAxis fontSize={12} />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="Min" fill="#94A3B8" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Modal" fill="#2A8C55" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Max" fill="#D97706" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Min" fill="#A8B99B" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Modal" fill="#17283D" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Max" fill="#F18B45" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -109,8 +109,8 @@ export function MarketPricesPage() {
           )}
 
           <Card padding="p-0" className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-[#DCE5DC] text-left text-sm dark:divide-[#203D31]">
-              <thead className="bg-[#EEF3EE] text-xs font-semibold uppercase text-[#355245] dark:bg-[#132920] dark:text-[#9EB7AB]">
+            <table className="min-w-full divide-y divide-[#E5E1D8] text-left text-sm dark:divide-[#2C415A]">
+              <thead className="bg-[#F5F1E8] text-xs font-semibold uppercase text-[#475467] dark:bg-[#263B53] dark:text-[#A9B4C4]">
                 <tr>
                   <th className="px-4 py-3">Commodity</th>
                   <th className="px-4 py-3">Market / Mandi</th>
@@ -120,29 +120,29 @@ export function MarketPricesPage() {
                   <th className="px-4 py-3">Date & Source</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E9EFE9] dark:divide-[#1D392E]">
+              <tbody className="divide-y divide-[#E5E1D8] dark:divide-[#2C415A]">
                 {(data?.prices || []).map((p) => (
                   <tr key={p.id}>
                     <td className="px-4 py-3">
                       <p className="font-bold">{p.commodity}</p>
-                      <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">{p.variety}</p>
+                      <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">{p.variety}</p>
                     </td>
                     <td className="px-4 py-3 text-xs">
                       <p className="font-semibold">{p.marketName}</p>
-                      <p className="text-[#4B6358] dark:text-[#9EB7AB]">{p.district}</p>
+                      <p className="text-[#667085] dark:text-[#A9B4C4]">{p.district}</p>
                     </td>
                     <td className="px-4 py-3 text-xs">{p.state}</td>
                     <td className="px-4 py-3 text-xs">
                       {formatCurrencyINR(p.minPriceInr)} – {formatCurrencyINR(p.maxPriceInr)}
                     </td>
-                    <td className="px-4 py-3 font-bold text-[#10402E] dark:text-[#56CF88]">
+                    <td className="px-4 py-3 font-bold text-[#17283D] dark:text-[#F18B45]">
                       {formatCurrencyINR(p.modalPriceInr)} / {p.unit.toLowerCase()}
                     </td>
                     <td className="px-4 py-3 text-xs">
                       <p>{formatDate(p.priceDate)}</p>
                       <div className="mt-1 flex items-center gap-1.5">
                         {p.sampleData && <Badge tone="amber">SAMPLE</Badge>}
-                        <span className="text-[11px] text-[#4B6358]">Updated {formatDateTime(p.fetchedAt)}</span>
+                        <span className="text-[11px] text-[#667085]">Updated {formatDateTime(p.fetchedAt)}</span>
                       </div>
                     </td>
                   </tr>

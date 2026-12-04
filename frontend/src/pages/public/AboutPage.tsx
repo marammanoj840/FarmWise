@@ -7,11 +7,11 @@ export function AboutPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
       <div className="max-w-3xl space-y-4">
-        <Badge tone="green">About FarmWise</Badge>
+        <Badge tone="navy">About FarmWise</Badge>
         <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
           Empowering Indian agriculture with clarity, science, and trusted commerce
         </h1>
-        <p className="text-base leading-relaxed text-[#4B6358] dark:text-[#9EB7AB]">
+        <p className="text-base leading-relaxed text-[#667085] dark:text-[#A9B4C4]">
           FarmWise was architected to eliminate fragmented spreadsheets, opaque input sourcing, and scattered field logs.
           Our mission is to give every farmer, FPO, agronomist, input supplier, and buyer a unified digital workspace
           anchored in Indian farming realities, INR (₹) accounting, and localization-ready architecture.
@@ -23,7 +23,7 @@ export function AboutPage() {
           {
             icon: <Compass className="h-5 w-5" />,
             title: "Our Vision",
-            desc: "Smarter Farming. Better Harvests. Stronger Futures — connecting field-level telemetry, soil stewardship, and fair market discovery.",
+            desc: "Smarter Farming. Better Futures. — connecting field-level telemetry, soil stewardship, and fair market discovery.",
           },
           {
             icon: <ShieldCheck className="h-5 w-5" />,
@@ -42,11 +42,11 @@ export function AboutPage() {
           },
         ].map((item) => (
           <Card key={item.title}>
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF3EE] text-[#10402E] dark:bg-[#173026] dark:text-[#4FD085]">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5F1E8] text-[#17283D] dark:bg-[#263B53] dark:text-[#F18B45]">
               {item.icon}
             </div>
             <h2 className="text-xl font-bold">{item.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#4B6358] dark:text-[#9EB7AB]">{item.desc}</p>
+            <p className="mt-2 text-sm leading-relaxed text-[#667085] dark:text-[#A9B4C4]">{item.desc}</p>
           </Card>
         ))}
       </div>

@@ -17,8 +17,17 @@ public class OrderItemEntity extends BaseAuditEntity {
     @Column(name = "product_id")
     private UUID productId;
 
-    @Column(name = "supplier_id", nullable = false)
+    @Column(name = "supplier_id")
     private UUID supplierId;
+
+    @Column(name = "seller_order_id")
+    private UUID sellerOrderId;
+
+    @Column(name = "seller_user_id")
+    private UUID sellerUserId;
+
+    @Column(name = "seller_type", nullable = false, length = 24)
+    private String sellerType = "SUPPLIER";
 
     @Column(name = "product_name_snapshot", nullable = false, length = 180)
     private String productNameSnapshot;
@@ -109,4 +118,11 @@ public class OrderItemEntity extends BaseAuditEntity {
     public void setFulfillmentStatus(String fulfillmentStatus) {
         this.fulfillmentStatus = fulfillmentStatus;
     }
+
+    public UUID getSellerOrderId() { return sellerOrderId; }
+    public void setSellerOrderId(UUID sellerOrderId) { this.sellerOrderId = sellerOrderId; }
+    public UUID getSellerUserId() { return sellerUserId; }
+    public void setSellerUserId(UUID sellerUserId) { this.sellerUserId = sellerUserId; }
+    public String getSellerType() { return sellerType; }
+    public void setSellerType(String sellerType) { this.sellerType = sellerType; }
 }

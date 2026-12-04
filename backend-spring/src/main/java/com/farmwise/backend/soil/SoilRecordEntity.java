@@ -41,14 +41,14 @@ public class SoilRecordEntity extends BaseAuditEntity {
     @Column(name = "fertility_rating", length = 40)
     private String fertilityRating;
 
-    @Column(name = "lab_name", length = 140)
-    private String labName;
-
     @Column(name = "test_date", nullable = false)
     private LocalDate testDate;
 
     @Column(name = "observations", columnDefinition = "TEXT")
     private String observations;
+
+    @Column(name = "ec_ds_m")
+    private Double ecDsM;
 
     public UUID getFarmId() {
         return farmId;
@@ -130,14 +130,6 @@ public class SoilRecordEntity extends BaseAuditEntity {
         this.fertilityRating = fertilityRating;
     }
 
-    public String getLabName() {
-        return labName;
-    }
-
-    public void setLabName(String labName) {
-        this.labName = labName;
-    }
-
     public LocalDate getTestDate() {
         return testDate;
     }
@@ -152,5 +144,13 @@ public class SoilRecordEntity extends BaseAuditEntity {
 
     public void setObservations(String observations) {
         this.observations = observations;
+    }
+
+    public Double getEcDsM() {
+        return ecDsM;
+    }
+
+    public void setEcDsM(Double ecDsM) {
+        this.ecDsM = ecDsM;
     }
 }

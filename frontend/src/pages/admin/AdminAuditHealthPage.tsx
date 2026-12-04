@@ -25,7 +25,7 @@ export function AdminAuditHealthPage() {
         <Card className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="inline-flex items-center gap-2 text-lg font-bold">
-              <Activity className="h-5 w-5 text-[#2A8C55]" />
+              <Activity className="h-5 w-5 text-[#F18B45]" />
               Core Service & Integration Status
             </h2>
             <div className="flex gap-2">
@@ -40,14 +40,14 @@ export function AdminAuditHealthPage() {
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {health.integrations.map((intg) => (
-              <div key={intg.integration} className="rounded-xl border border-[#DCE5DC] p-3 text-xs dark:border-[#203D31]">
+              <div key={intg.integration} className="rounded-xl border border-[#E5E1D8] p-3 text-xs dark:border-[#2C415A]">
                 <div className="flex items-center justify-between">
                   <span className="font-bold">{intg.integration}</span>
                   <Badge tone={intg.configured ? "green" : "amber"}>
                     {intg.configured ? "Active" : "Awaiting Keys"}
                   </Badge>
                 </div>
-                <p className="mt-1 text-[#4B6358] dark:text-[#9EB7AB]">Provider: {intg.provider}</p>
+                <p className="mt-1 text-[#667085] dark:text-[#A9B4C4]">Provider: {intg.provider}</p>
                 <p className="mt-0.5 text-[11px] opacity-80">{intg.statusNote}</p>
               </div>
             ))}
@@ -58,7 +58,7 @@ export function AdminAuditHealthPage() {
       <Card className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="inline-flex items-center gap-2 text-lg font-bold">
-            <Shield className="h-5 w-5 text-[#2A8C55]" />
+            <Shield className="h-5 w-5 text-[#F18B45]" />
             Security & Admin Audit Trail
           </h2>
           <div className="w-64">
@@ -71,8 +71,8 @@ export function AdminAuditHealthPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#DCE5DC] text-left text-xs dark:divide-[#203D31]">
-            <thead className="bg-[#EEF3EE] font-semibold uppercase dark:bg-[#132920]">
+          <table className="min-w-full divide-y divide-[#E5E1D8] text-left text-xs dark:divide-[#2C415A]">
+            <thead className="bg-[#F5F1E8] font-semibold uppercase dark:bg-[#263B53]">
               <tr>
                 <th className="px-3 py-2.5">Timestamp</th>
                 <th className="px-3 py-2.5">Actor</th>
@@ -81,7 +81,7 @@ export function AdminAuditHealthPage() {
                 <th className="px-3 py-2.5">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E9EFE9] dark:divide-[#1D392E]">
+            <tbody className="divide-y divide-[#E5E1D8] dark:divide-[#2C415A]">
               {(logs?.items || []).map((l) => (
                 <tr key={l.id}>
                   <td className="px-3 py-2.5 whitespace-nowrap">{formatDateTime(l.createdAt)}</td>

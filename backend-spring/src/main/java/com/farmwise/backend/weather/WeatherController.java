@@ -32,7 +32,7 @@ public class WeatherController {
     @GetMapping("/lookup")
     @Operation(summary = "Lookup weather by location name or coordinates")
     public ResponseEntity<WeatherResponse> lookup(
-            @RequestParam(required = false, defaultValue = "Ludhiana, Punjab") String location,
+            @RequestParam(required = false, defaultValue = "Warangal, Telangana") String location,
             @RequestParam(required = false) Double latitude,
             @RequestParam(required = false) Double longitude) {
         return ResponseEntity.ok(weatherService.lookupLocationWeather(location, latitude, longitude));

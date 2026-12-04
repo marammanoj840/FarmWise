@@ -1,6 +1,7 @@
 package com.farmwise.backend.cultivation;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -69,6 +70,30 @@ public final class CultivationDtos {
             String status,
             String notes,
             OffsetDateTime completedAt,
+            OffsetDateTime createdAt) {
+    }
+
+    public record LaborRecordRequest(
+            @NotNull UUID farmId,
+            UUID farmCropId,
+            @NotNull LocalDate workDate,
+            @NotBlank @Size(max = 80) String taskType,
+            @Min(1) int workerCount,
+            @DecimalMin("0.5") double hoursWorked,
+            @NotNull @DecimalMin("0.00") BigDecimal wageTotalInr,
+            @Size(max = 2000) String notes) {
+    }
+
+    public record LaborRecordResponse(
+            UUID id,
+            UUID farmId,
+            UUID farmCropId,
+            LocalDate workDate,
+            String taskType,
+            int workerCount,
+            double hoursWorked,
+            BigDecimal wageTotalInr,
+            String notes,
             OffsetDateTime createdAt) {
     }
 }

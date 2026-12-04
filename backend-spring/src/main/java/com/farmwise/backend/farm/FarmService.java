@@ -123,6 +123,7 @@ public class FarmService {
     private void applyLocationFields(FarmLocationEntity loc, FarmLocationDto dto) {
         loc.setAddressLine(dto.addressLine());
         loc.setVillageOrCity(dto.villageOrCity().trim());
+        loc.setMandal(dto.mandal() == null ? null : dto.mandal().trim());
         loc.setDistrict(dto.district().trim());
         loc.setState(dto.state().trim());
         loc.setCountry(dto.country() != null && !dto.country().isBlank() ? dto.country().trim() : "India");
@@ -148,6 +149,7 @@ public class FarmService {
                 : new FarmLocationDto(
                         loc.getAddressLine(),
                         loc.getVillageOrCity(),
+                        loc.getMandal(),
                         loc.getDistrict(),
                         loc.getState(),
                         loc.getCountry(),

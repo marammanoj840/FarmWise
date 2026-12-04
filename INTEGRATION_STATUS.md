@@ -1,0 +1,16 @@
+# FarmWise External Integration Status
+
+**Audit Principle:** Every external dependency must fail safely when unconfigured and report its exact operational mode honestly without fabricating live results.
+
+| Integration | Provider / Adapter | Current Status | Configuration Env Vars | Behavior When Unconfigured |
+|---|---|---|---|---|
+| **Database** | PostgreSQL / Neon (`pg` JDBC) + Flyway | **Working** (Neon in prod, H2 PG-mode in Maven tests; local PG 18 service present) | `DATABASE_URL`, `PGUSER`/`PGPASSWORD` (or `SPRING_DATASOURCE_*`) | Fails startup in `prod` if missing (`ProductionProfileSecurityTest` verifies strict checks). |
+| **Weather** | `OpenMeteoWeatherProvider` | **Live & Working** | `APP_WEATHER_PROVIDER=open-meteo`, `APP_WEATHER_BASE_URL`, `APP_WEATHER_GEOCODING_URL` | Graceful error handling if unreachable; persists real responses in `weather_records`. Needs explicit observed-vs-forecast labels. |
+| **Maps / Geocoding** | Open-Meteo Geocoding + Browser Geolocation API | **Working** | `MAPS_API_KEY` (optional for future map tiles/routing) | Uses real coordinates & Open-Meteo geocoding; live delivery GPS simulation is intentionally NOT faked. |
+| **AI Assistant & Crop Doctor** | `ConfigurableAiAssistantProvider` *(+ planned `DiseaseDetectionProvider`)* | **Adapter Ready / Unconfigured by Default** | `AI_PROVIDER`, `AI_API_URL`, `AI_API_KEY`, `AI_MODEL` | Returns honest notice + reference agronomic / rule-based guidance with disclaimers; Crop Doctor marks low confidence / unconfigured external vision instead of fabricating diagnoses. |
+| **Market Prices** | `MarketPriceService` (Agmarknet / eNAM adapter slot) | **Sample Data Mode** | `MARKET_API_PROVIDER`, `MARKET_API_URL`, `MARKET_API_KEY` | Serves seeded `market_prices` rows strictly flagged `isSampleData = true` with UI banner warning. |
+| **Payment Gateway** | `ConfigurablePaymentProvider` *(upgrading to Razorpay HMAC + Webhook)* | **Unconfigured Mode** | `PAYMENT_PROVIDER`, `PAYMENT_KEY_ID`, `PAYMENT_KEY_SECRET`, `PAYMENT_WEBHOOK_SECRET` | Records order as `PENDING_PAYMENT_CONFIG` / `UNCONFIGURED`; never captures fake card/UPI data or marks unpaid orders `PAID`. |
+| **File Storage** | `S3CompatibleStorageProvider` + `StorageService` | **Local Metadata Mode / S3 Adapter Ready** | `STORAGE_PROVIDER`, `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PUBLIC_BASE_URL` | Saves validated metadata in `file_objects` without exposing secret paths; uploads directly to S3 when configured. |
+| **Email (SMTP)** | `LoggingEmailProvider` | **Dev Log Mode** | `EMAIL_PROVIDER`, `EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT` | Logs sanitized verification/reset actions in dev; does not pretend emails were delivered in production without SMTP. |
+| **SMS / OTP** | `LoggingSmsProvider` | **Dev Log Mode** | `SMS_PROVIDER`, `SMS_API_KEY` | Logs OTP dispatch status safely without sending live carrier SMS when unconfigured. |
+| **Legacy Python ML** | `ml/prediction/predictor.py` | **Disconnected / Schema Mismatch** | `ml/datasets/Crop_recommendation.csv` | `Crop_recommendation.csv` columns differ from `predictor.py`; no `.joblib` artifact present. Replaced cleanly by explainable multi-factor recommendation service in Java until validated ML models are trained. |

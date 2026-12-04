@@ -92,7 +92,7 @@ export function SupplierPortalPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Agricultural Supplier Portal</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Manage agricultural input products, stock levels, and incoming farmer/buyer orders.
           </p>
         </div>
@@ -112,17 +112,17 @@ export function SupplierPortalPage() {
         <div className="space-y-6 lg:col-span-8">
           <Card className="space-y-3">
             <h2 className="inline-flex items-center gap-2 text-lg font-bold">
-              <Package className="h-5 w-5 text-[#2A8C55]" />
+              <Package className="h-5 w-5 text-[#F18B45]" />
               My Products ({products?.length ?? 0})
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {(products || []).map((p) => (
-                <div key={p.id} className="rounded-xl border border-[#DCE5DC] p-3.5 text-xs dark:border-[#203D31]">
+                <div key={p.id} className="rounded-xl border border-[#E5E1D8] p-3.5 text-xs dark:border-[#2C415A]">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold">{p.name}</span>
                     <Badge tone={p.approvalStatus === "APPROVED" ? "green" : "amber"}>{p.approvalStatus}</Badge>
                   </div>
-                  <p className="mt-1 text-[#4B6358] dark:text-[#9EB7AB]">
+                  <p className="mt-1 text-[#667085] dark:text-[#A9B4C4]">
                     {p.categoryName} • {formatCurrencyINR(p.priceInr)}/{p.unit} • Stock: {p.stockQuantity}
                   </p>
                 </div>
@@ -133,17 +133,17 @@ export function SupplierPortalPage() {
           <Card className="space-y-3">
             <h2 className="text-lg font-bold">Incoming Order Line Items ({orders?.length ?? 0})</h2>
             {(orders || []).map((oi) => (
-              <div key={oi.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DCE5DC] p-3 text-xs dark:border-[#203D31]">
+              <div key={oi.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E1D8] p-3 text-xs dark:border-[#2C415A]">
                 <div>
                   <p className="font-bold">
                     {oi.productName} × {oi.quantity}
                   </p>
-                  <p className="text-[#4B6358]">Line Total: {formatCurrencyINR(oi.lineTotalInr)}</p>
+                  <p className="text-[#667085]">Line Total: {formatCurrencyINR(oi.lineTotalInr)}</p>
                 </div>
                 <select
                   value={oi.fulfillmentStatus}
                   onChange={(e) => updateFulfillment.mutate({ id: oi.id, status: e.target.value })}
-                  className="rounded-lg border border-[#C9D6CA] bg-white px-2.5 py-1.5 text-xs font-semibold dark:border-[#244337] dark:bg-[#0D1E17]"
+                  className="rounded-lg border border-[#E5E1D8] bg-white px-2.5 py-1.5 text-xs font-semibold dark:border-[#2C415A] dark:bg-[#0F1B2B]"
                 >
                   <option value="PENDING">PENDING</option>
                   <option value="PACKED">PACKED</option>
@@ -157,7 +157,7 @@ export function SupplierPortalPage() {
 
         <Card className="h-fit space-y-4 lg:col-span-4">
           <h2 className="inline-flex items-center gap-2 text-lg font-bold">
-            <Store className="h-5 w-5 text-[#2A8C55]" />
+            <Store className="h-5 w-5 text-[#F18B45]" />
             Storefront Profile
           </h2>
           <form onSubmit={profForm.handleSubmit((v) => saveProfile.mutate(v))} className="space-y-3">

@@ -10,4 +10,6 @@ public interface OrderRepository extends JpaRepository<OrderEntity, UUID> {
     Page<OrderEntity> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable pageable);
 
     Optional<OrderEntity> findByOrderNumber(String orderNumber);
+
+    Optional<OrderEntity> findByIdempotencyKeyAndUserId(String idempotencyKey, UUID userId);
 }

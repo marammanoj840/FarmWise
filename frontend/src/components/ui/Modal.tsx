@@ -30,26 +30,26 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#17283D]/60 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
     >
       <div
-        className={`w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-2xl border border-[#DCE5DC] bg-white p-6 shadow-2xl dark:border-[#203D31] dark:bg-[#0F211A]`}
+        className={`w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-2xl border border-[#E5E1D8] bg-white p-6 shadow-2xl dark:border-[#2C415A] dark:bg-[#17283D]`}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <h3 id="modal-title" className="text-lg font-bold text-[#11211B] dark:text-[#EEF4F0]">
+            <h3 id="modal-title" className="text-lg font-bold text-[#17283D] dark:text-[#F5F1E8]">
               {title}
             </h3>
-            {subtitle && <p className="mt-0.5 text-sm text-[#4B6358] dark:text-[#9EB7AB]">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-sm text-[#667085] dark:text-[#A9B4C4]">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-[#4B6358] hover:bg-[#EEF3EE] dark:text-[#9EB7AB] dark:hover:bg-[#173026]"
+            className="rounded-lg p-1.5 text-[#667085] hover:bg-[#EFEAE0] dark:text-[#A9B4C4] dark:hover:bg-[#263B53]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -73,15 +73,15 @@ export function Drawer({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs" role="dialog" aria-modal="true">
-      <div className="flex h-full w-full max-w-md flex-col border-l border-[#DCE5DC] bg-white p-6 shadow-2xl dark:border-[#203D31] dark:bg-[#0F211A]">
-        <div className="mb-4 flex items-center justify-between border-b border-[#DCE5DC] pb-3 dark:border-[#203D31]">
-          <h3 className="text-lg font-bold">{title}</h3>
+    <div className="fixed inset-0 z-50 flex justify-end bg-[#17283D]/55 backdrop-blur-xs" role="dialog" aria-modal="true">
+      <div className="flex h-full w-full max-w-md flex-col border-l border-[#E5E1D8] bg-white p-6 shadow-2xl dark:border-[#2C415A] dark:bg-[#17283D]">
+        <div className="mb-4 flex items-center justify-between border-b border-[#E5E1D8] pb-3 dark:border-[#2C415A]">
+          <h3 className="text-lg font-bold text-[#17283D] dark:text-[#F5F1E8]">{title}</h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            className="rounded-lg p-1.5 hover:bg-[#EEF3EE] dark:hover:bg-[#173026]"
+            className="rounded-lg p-1.5 text-[#667085] hover:bg-[#EFEAE0] dark:text-[#A9B4C4] dark:hover:bg-[#263B53]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -111,7 +111,7 @@ export function ConfirmDialog({
 }) {
   return (
     <Modal open={open} onClose={onClose} title={title} maxWidth="max-w-md">
-      <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">{description}</p>
+      <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">{description}</p>
       <div className="mt-6 flex justify-end gap-3">
         <Button variant="outline" onClick={onClose} disabled={loading}>
           Cancel

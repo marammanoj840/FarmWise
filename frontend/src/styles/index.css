@@ -4,44 +4,57 @@
 
 @layer base {
   :root {
-    --fw-bg: #f7f5ee;
+    color-scheme: light;
+    --fw-bg: #f5f1e8;
     --fw-surface: #ffffff;
-    --fw-surface-muted: #eef3ee;
-    --fw-border: #dce5dc;
-    --fw-text: #11211b;
-    --fw-text-muted: #4b6358;
-    --fw-primary: #10402e;
-    --fw-primary-hover: #17573f;
-    --fw-leaf: #2a8c55;
-    --fw-harvest: #c88a24;
+    --fw-surface-muted: #efeae0;
+    --fw-border: #e5e1d8;
+    --fw-text: #17283d;
+    --fw-text-muted: #667085;
+    --fw-primary: #17283d;
+    --fw-primary-hover: #263b53;
+    --fw-accent: #f18b45;
+    --fw-accent-hover: #de7832;
+    --fw-sage: #a8b99b;
+    --fw-teal: #2f8f83;
+    --fw-amber: #d99026;
+    --fw-danger: #c94a4a;
   }
 
   .dark {
-    --fw-bg: #081410;
-    --fw-surface: #0f211a;
-    --fw-surface-muted: #152b22;
-    --fw-border: #203d31;
-    --fw-text: #eef4f0;
-    --fw-text-muted: #9eb7ab;
-    --fw-primary: #3fb973;
-    --fw-primary-hover: #56cf88;
-    --fw-leaf: #4fd085;
-    --fw-harvest: #eab049;
+    color-scheme: dark;
+    --fw-bg: #0f1b2b;
+    --fw-surface: #17283d;
+    --fw-surface-muted: #263b53;
+    --fw-border: #2c415a;
+    --fw-text: #f5f1e8;
+    --fw-text-muted: #a9b4c4;
+    --fw-primary: #f18b45;
+    --fw-primary-hover: #f59c60;
+    --fw-accent: #f18b45;
+    --fw-accent-hover: #f59c60;
+    --fw-sage: #a8b99b;
+    --fw-teal: #45b1a3;
+    --fw-amber: #ebb04d;
+    --fw-danger: #e06c6c;
   }
 
   html {
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     background-color: var(--fw-bg);
     color: var(--fw-text);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, .font-display {
-    font-family: "Fraunces", "Plus Jakarta Sans", Georgia, serif;
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.025em;
   }
 
   h3, h4, .font-heading {
     font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    letter-spacing: -0.015em;
   }
 }
 
@@ -49,23 +62,67 @@
   background-color: var(--fw-surface);
   border: 1px solid var(--fw-border);
   border-radius: 1rem;
-  box-shadow: 0 4px 20px -4px rgba(16, 64, 46, 0.06);
+  box-shadow: 0 6px 24px -8px rgba(23, 40, 61, 0.08);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .dark .fw-card {
-  box-shadow: 0 8px 28px -6px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 12px 32px -10px rgba(4, 10, 18, 0.55);
 }
 
 .fw-hero-mesh {
+  background-color: #f5f1e8;
   background-image:
-    radial-gradient(at 15% 20%, rgba(42, 140, 85, 0.14) 0px, transparent 55%),
-    radial-gradient(at 85% 15%, rgba(200, 138, 36, 0.12) 0px, transparent 50%),
-    radial-gradient(at 50% 90%, rgba(16, 64, 46, 0.08) 0px, transparent 55%);
+    radial-gradient(at 12% 18%, rgba(241, 139, 69, 0.11) 0px, transparent 52%),
+    radial-gradient(at 88% 12%, rgba(23, 40, 61, 0.07) 0px, transparent 50%),
+    radial-gradient(at 58% 88%, rgba(168, 185, 155, 0.14) 0px, transparent 55%);
 }
 
 .dark .fw-hero-mesh {
+  background-color: #0f1b2b;
   background-image:
-    radial-gradient(at 15% 20%, rgba(63, 185, 115, 0.16) 0px, transparent 55%),
-    radial-gradient(at 85% 15%, rgba(234, 176, 73, 0.1) 0px, transparent 50%),
-    radial-gradient(at 50% 90%, rgba(15, 33, 26, 0.9) 0px, transparent 55%);
+    radial-gradient(at 14% 20%, rgba(241, 139, 69, 0.12) 0px, transparent 52%),
+    radial-gradient(at 86% 14%, rgba(38, 59, 83, 0.65) 0px, transparent 54%),
+    radial-gradient(at 52% 90%, rgba(168, 185, 155, 0.08) 0px, transparent 55%);
+}
+
+.fw-editorial-panel {
+  background-color: #ffffff;
+  border: 1px solid #e5e1d8;
+}
+
+.dark .fw-editorial-panel {
+  background-color: #17283d;
+  border-color: #2c415a;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #17283d !important;
+  }
+  .fw-card {
+    box-shadow: none !important;
+    border: 1px solid #d7d2c8 !important;
+    break-inside: avoid;
+  }
 }

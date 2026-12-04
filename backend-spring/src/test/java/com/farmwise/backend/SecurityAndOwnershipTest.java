@@ -53,6 +53,7 @@ class SecurityAndOwnershipTest {
                 }
                 """.formatted(role, email, role);
         MvcResult res = mockMvc.perform(post("/api/v1/auth/register")
+                        .header("X-Forwarded-For", "198.51.100.21")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
@@ -128,6 +129,7 @@ class SecurityAndOwnershipTest {
         }
 
         MvcResult adminLogin = mockMvc.perform(post("/api/v1/auth/login")
+                        .header("X-Forwarded-For", "198.51.100.21")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"admin.test@example.in\",\"password\":\"AdminPass#2026\"}"))
                 .andExpect(status().isOk())

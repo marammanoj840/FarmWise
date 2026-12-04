@@ -1,6 +1,7 @@
 import { apiClient } from "@/api/client";
 import type {
   AdminStats,
+  AgronomyProfileSummary,
   AppNotification,
   Appointment,
   AskAssistantResponse,
@@ -8,39 +9,63 @@ import type {
   AssistantMessage,
   AssistantStatus,
   AuthResponse,
+  BusinessProfile,
   Cart,
   Consultation,
+  CropCalendar,
   CropCatalogItem,
+  CropDiagnosis,
   CropKnowledgeItem,
   CropObservation,
+  CropRecommendation,
   CultivationActivity,
   CultivationTask,
+  DeliveryAssignment,
+  DeliveryPartnerProfile,
+  DeliveryZone,
   Expense,
   ExpertProfile,
   Farm,
   FarmCrop,
   FarmerDashboardSummary,
+  FarmerEarningsSummary,
+  FarmerProfile,
   FinanceSummary,
   FullUserProfile,
   Income,
   InventoryItem,
   InventoryTransaction,
+  LaborRecord,
   MarketPriceFeed,
   MessageResponse,
   NotificationPreference,
   Order,
+  OrderDispute,
   OrderItem,
   PagedResponse,
+  PaymentTransaction,
+  Payout,
   ProduceInquiry,
   ProduceListing,
   Product,
   ProductCategory,
+  ProductReview,
+  PublicFarmerDetail,
+  PublicFarmerStorefront,
+  Quotation,
+  RecurringOrder,
+  Refund,
+  SellerOrder,
   SessionItem,
+  SoilHealthAssessment,
   SoilRecord,
   SuitabilityReport,
   SupplierProfile,
+  SupportTicket,
+  UserAddress,
   UserSummary,
   WeatherResponse,
+  WishlistItem,
 } from "@/types/api";
 
 export const authApi = {
@@ -71,11 +96,46 @@ export const userApi = {
     apiClient.put<FullUserProfile>("/users/me/profile", payload).then((r) => r.data),
   changePassword: (payload: { currentPassword: string; newPassword: string }) =>
     apiClient.put<MessageResponse>("/users/me/password", payload).then((r) => r.data),
+  requestPhoneOtp: (phone: string) =>
+    apiClient.post<MessageResponse>("/users/me/phone-otp", { phone }).then((r) => r.data),
+  deactivateAccount: () => apiClient.post<MessageResponse>("/users/me/deactivate").then((r) => r.data),
   getSessions: () => apiClient.get<SessionItem[]>("/users/me/sessions").then((r) => r.data),
   revokeSession: (id: string) =>
     apiClient.delete<MessageResponse>(`/users/me/sessions/${id}`).then((r) => r.data),
   revokeAllSessions: () =>
     apiClient.delete<MessageResponse>("/users/me/sessions").then((r) => r.data),
+  listAddresses: () => apiClient.get<UserAddress[]>("/users/me/addresses").then((r) => r.data),
+  createAddress: (payload: Record<string, unknown>) =>
+    apiClient.post<UserAddress>("/users/me/addresses", payload).then((r) => r.data),
+  updateAddress: (id: string, payload: Record<string, unknown>) =>
+    apiClient.put<UserAddress>(`/users/me/addresses/${id}`, payload).then((r) => r.data),
+  deleteAddress: (id: string) =>
+    apiClient.delete<MessageResponse>(`/users/me/addresses/${id}`).then((r) => r.data),
+  getFarmerProfile: () => apiClient.get<FarmerProfile>("/users/me/farmer-profile").then((r) => r.data),
+  updateFarmerProfile: (payload: Record<string, unknown>) =>
+    apiClient.put<FarmerProfile>("/users/me/farmer-profile", payload).then((r) => r.data),
+  getBusinessProfile: () => apiClient.get<BusinessProfile>("/users/me/business-profile").then((r) => r.data),
+  updateBusinessProfile: (payload: Record<string, unknown>) =>
+    apiClient.put<BusinessProfile>("/users/me/business-profile", payload).then((r) => r.data),
+  getDeliveryProfile: () =>
+    apiClient.get<DeliveryPartnerProfile>("/users/me/delivery-profile").then((r) => r.data),
+  updateDeliveryProfile: (payload: Record<string, unknown>) =>
+    apiClient.put<DeliveryPartnerProfile>("/users/me/delivery-profile", payload).then((r) => r.data),
+};
+
+export const storageApi = {
+  upload: (file: File, entityType: string, entityId?: string) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("entityType", entityType);
+    if (entityId) fd.append("entityId", entityId);
+    return apiClient
+      .post<{ id: string; originalFilename: string; publicUrl?: string; storageKey: string }>("/storage/upload", fd, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
+  status: () => apiClient.get<{ configured: boolean; message: string }>("/storage/status").then((r) => r.data),
 };
 
 export const publicApi = {
@@ -86,9 +146,15 @@ export const publicApi = {
         productCategories: number;
         approvedProducts: number;
         registeredExperts: number;
+        verifiedFarmers?: number;
+        primaryRegion?: string;
         defaultCurrency: string;
       }>("/public/overview")
       .then((r) => r.data),
+  listFarmers: (params?: { district?: string; state?: string; verifiedOnly?: boolean; organicOnly?: boolean }) =>
+    apiClient.get<PublicFarmerStorefront[]>("/public/farmers", { params }).then((r) => r.data),
+  getFarmer: (slugOrId: string) =>
+    apiClient.get<PublicFarmerDetail>(`/public/farmers/${slugOrId}`).then((r) => r.data),
   submitContact: (payload: {
     name: string;
     email: string;
@@ -101,6 +167,77 @@ export const publicApi = {
 
 export const farmerApi = {
   dashboard: () => apiClient.get<FarmerDashboardSummary>("/farmer/dashboard").then((r) => r.data),
+  earnings: () => apiClient.get<FarmerEarningsSummary>("/farmer/earnings").then((r) => r.data),
+  payouts: () => apiClient.get<Payout[]>("/farmer/payouts").then((r) => r.data),
+  myDirectProducts: () => apiClient.get<Product[]>("/farmer/products").then((r) => r.data),
+  createDirectProduct: (payload: Record<string, unknown>) =>
+    apiClient.post<Product>("/farmer/products", payload).then((r) => r.data),
+  updateDirectProduct: (id: string, payload: Record<string, unknown>) =>
+    apiClient.put<Product>(`/farmer/products/${id}`, payload).then((r) => r.data),
+  toggleDirectProduct: (id: string, active: boolean) =>
+    apiClient.patch<Product>(`/farmer/products/${id}/active`, { active }).then((r) => r.data),
+  deleteDirectProduct: (id: string) =>
+    apiClient.delete<MessageResponse>(`/farmer/products/${id}`).then((r) => r.data),
+  mySellerOrders: () => apiClient.get<SellerOrder[]>("/farmer/orders").then((r) => r.data),
+  updateSellerOrderStatus: (sellerOrderId: string, status: string, trackingNote?: string) =>
+    apiClient
+      .patch<SellerOrder>(`/farmer/seller-orders/${sellerOrderId}/status`, { status, trackingNote })
+      .then((r) => r.data),
+};
+
+export const recommendationApi = {
+  profiles: () => apiClient.get<AgronomyProfileSummary[]>("/recommendations/profiles").then((r) => r.data),
+  generate: (payload: Record<string, unknown>) =>
+    apiClient.post<CropRecommendation>("/recommendations", payload).then((r) => r.data),
+  list: () => apiClient.get<CropRecommendation[]>("/recommendations").then((r) => r.data),
+  get: (id: string) => apiClient.get<CropRecommendation>(`/recommendations/${id}`).then((r) => r.data),
+  compare: (ids: string[]) =>
+    apiClient
+      .get<{ reports: CropRecommendation[]; comparisonNote: string }>("/recommendations/compare", {
+        params: { ids },
+        paramsSerializer: { indexes: null },
+      })
+      .then((r) => r.data),
+  remove: (id: string) => apiClient.delete<MessageResponse>(`/recommendations/${id}`).then((r) => r.data),
+  refreshWeather: (id: string) =>
+    apiClient
+      .post<{ weatherChanged: boolean; statusMessage: string; updatedRecommendation: CropRecommendation }>(
+        `/recommendations/${id}/refresh-weather`,
+      )
+      .then((r) => r.data),
+  exportReport: (id: string, format: "PDF" | "CSV") =>
+    apiClient
+      .get<Blob>(`/recommendations/${id}/export`, { params: { format }, responseType: "blob" })
+      .then((r) => r.data),
+};
+
+export const diagnosisApi = {
+  upload: (payload: { cropName: string; farmId?: string; farmCropId?: string; symptomsNote?: string; file: File }) => {
+    const fd = new FormData();
+    fd.append("cropName", payload.cropName);
+    if (payload.farmId) fd.append("farmId", payload.farmId);
+    if (payload.farmCropId) fd.append("farmCropId", payload.farmCropId);
+    if (payload.symptomsNote) fd.append("symptomsNote", payload.symptomsNote);
+    fd.append("file", payload.file);
+    return apiClient
+      .post<CropDiagnosis>("/diagnosis", fd, { headers: { "Content-Type": "multipart/form-data" } })
+      .then((r) => r.data);
+  },
+  analyzeUrl: (payload: Record<string, unknown>) =>
+    apiClient.post<CropDiagnosis>("/diagnosis/analyze", payload).then((r) => r.data),
+  list: () => apiClient.get<CropDiagnosis[]>("/diagnosis").then((r) => r.data),
+  get: (id: string) => apiClient.get<CropDiagnosis>(`/diagnosis/${id}`).then((r) => r.data),
+  remove: (id: string) => apiClient.delete<MessageResponse>(`/diagnosis/${id}`).then((r) => r.data),
+};
+
+export const calendarApi = {
+  list: (farmId?: string) =>
+    apiClient.get<CropCalendar[]>("/calendar", { params: { farmId } }).then((r) => r.data),
+  create: (payload: Record<string, unknown>) =>
+    apiClient.post<CropCalendar>("/calendar", payload).then((r) => r.data),
+  update: (id: string, payload: Record<string, unknown>) =>
+    apiClient.put<CropCalendar>(`/calendar/${id}`, payload).then((r) => r.data),
+  remove: (id: string) => apiClient.delete<MessageResponse>(`/calendar/${id}`).then((r) => r.data),
 };
 
 export const farmApi = {
@@ -142,6 +279,12 @@ export const cultivationApi = {
     apiClient.patch<CultivationTask>(`/cultivation/tasks/${id}/status`, { status }).then((r) => r.data),
   deleteTask: (id: string) =>
     apiClient.delete<MessageResponse>(`/cultivation/tasks/${id}`).then((r) => r.data),
+  listLabor: (farmId?: string) =>
+    apiClient.get<LaborRecord[]>("/cultivation/labor", { params: { farmId } }).then((r) => r.data),
+  createLabor: (payload: Record<string, unknown>) =>
+    apiClient.post<LaborRecord>("/cultivation/labor", payload).then((r) => r.data),
+  deleteLabor: (id: string) =>
+    apiClient.delete<MessageResponse>(`/cultivation/labor/${id}`).then((r) => r.data),
 };
 
 export const inventoryApi = {
@@ -174,10 +317,7 @@ export const financeApi = {
   summary: () => apiClient.get<FinanceSummary>("/finance/summary").then((r) => r.data),
   exportReport: (type: string, format: "CSV" | "PDF") =>
     apiClient
-      .get<Blob>("/finance/reports/export", {
-        params: { type, format },
-        responseType: "blob",
-      })
+      .get<Blob>("/finance/reports/export", { params: { type, format }, responseType: "blob" })
       .then((r) => r.data),
 };
 
@@ -195,6 +335,8 @@ export const soilApi = {
   createRecord: (payload: Record<string, unknown>) =>
     apiClient.post<SoilRecord>("/soil/records", payload).then((r) => r.data),
   deleteRecord: (id: string) => apiClient.delete<MessageResponse>(`/soil/records/${id}`).then((r) => r.data),
+  analyzeRecord: (id: string) =>
+    apiClient.get<SoilHealthAssessment>(`/soil/records/${id}/analyze`).then((r) => r.data),
   listObservations: (page = 0, size = 25) =>
     apiClient
       .get<PagedResponse<CropObservation>>("/soil/observations", { params: { page, size } })
@@ -218,8 +360,38 @@ export const assistantApi = {
 
 export const marketplaceApi = {
   categories: () => apiClient.get<ProductCategory[]>("/marketplace/categories").then((r) => r.data),
-  products: (params: { categoryId?: string; q?: string; sort?: string; page?: number; size?: number }) =>
-    apiClient.get<PagedResponse<Product>>("/products", { params }).then((r) => r.data),
+  products: (params: {
+    categoryId?: string;
+    q?: string;
+    sellerType?: string;
+    state?: string;
+    district?: string;
+    minPrice?: number;
+    maxPrice?: number;
+    organicOnly?: boolean;
+    wholesaleOnly?: boolean;
+    minRating?: number;
+    sort?: string;
+    page?: number;
+    size?: number;
+  }) => apiClient.get<PagedResponse<Product>>("/products", { params }).then((r) => r.data),
+  getProduct: (id: string) => apiClient.get<Product>(`/products/${id}`).then((r) => r.data),
+  compareProducts: (ids: string[]) =>
+    apiClient
+      .get<Product[]>("/products/compare", { params: { ids }, paramsSerializer: { indexes: null } })
+      .then((r) => r.data),
+  productReviews: (id: string) => apiClient.get<ProductReview[]>(`/products/${id}/reviews`).then((r) => r.data),
+  addProductReview: (id: string, payload: { rating: number; title: string; comment: string }) =>
+    apiClient.post<ProductReview>(`/products/${id}/reviews`, payload).then((r) => r.data),
+  farmerReviews: (farmerUserId: string) =>
+    apiClient.get<ProductReview[]>(`/farmers/${farmerUserId}/reviews`).then((r) => r.data),
+  addFarmerReview: (farmerUserId: string, payload: { rating: number; title: string; comment: string }) =>
+    apiClient.post<ProductReview>(`/farmers/${farmerUserId}/reviews`, payload).then((r) => r.data),
+  wishlist: () => apiClient.get<WishlistItem[]>("/wishlists").then((r) => r.data),
+  addToWishlist: (productId: string) =>
+    apiClient.post<MessageResponse>(`/wishlists/${productId}`).then((r) => r.data),
+  removeFromWishlist: (productId: string) =>
+    apiClient.delete<MessageResponse>(`/wishlists/${productId}`).then((r) => r.data),
   createProduct: (payload: Record<string, unknown>) =>
     apiClient.post<Product>("/products", payload).then((r) => r.data),
   updateProduct: (id: string, payload: Record<string, unknown>) =>
@@ -244,6 +416,15 @@ export const marketplaceApi = {
     apiClient.post<Order>("/orders", payload).then((r) => r.data),
   myOrders: (page = 0, size = 20) =>
     apiClient.get<PagedResponse<Order>>("/orders", { params: { page, size } }).then((r) => r.data),
+  getOrder: (id: string) => apiClient.get<Order>(`/orders/${id}`).then((r) => r.data),
+  cancelOrder: (id: string, reason?: string) =>
+    apiClient.post<Order>(`/orders/${id}/cancel`, { reason }).then((r) => r.data),
+  verifyPayment: (payload: {
+    orderId: string;
+    providerOrderId: string;
+    providerPaymentId: string;
+    signature: string;
+  }) => apiClient.post<Order>("/payments/verify", payload).then((r) => r.data),
   listProduce: (q?: string, page = 0, size = 20) =>
     apiClient.get<PagedResponse<ProduceListing>>("/produce", { params: { q, page, size } }).then((r) => r.data),
   myProduce: () => apiClient.get<ProduceListing[]>("/marketplace/farmer/produce").then((r) => r.data),
@@ -259,9 +440,62 @@ export const marketplaceApi = {
     apiClient.patch<ProduceInquiry>(`/produce/inquiries/${inquiryId}/reply`, payload).then((r) => r.data),
 };
 
+export const wholesaleApi = {
+  catalog: (params?: { q?: string; district?: string; page?: number; size?: number }) =>
+    apiClient.get<PagedResponse<Product>>("/wholesale/products", { params }).then((r) => r.data),
+  listQuotations: () => apiClient.get<Quotation[]>("/quotations").then((r) => r.data),
+  getQuotation: (id: string) => apiClient.get<Quotation>(`/quotations/${id}`).then((r) => r.data),
+  createQuotation: (payload: Record<string, unknown>) =>
+    apiClient.post<Quotation>("/quotations", payload).then((r) => r.data),
+  postMessage: (id: string, payload: { offeredTotalInr?: number | null; message: string }) =>
+    apiClient.post<Quotation>(`/quotations/${id}/messages`, payload).then((r) => r.data),
+  farmerQuote: (id: string, payload: { itemQuotes: { quotationItemId: string; quotedUnitPriceInr: number }[]; message?: string }) =>
+    apiClient.patch<Quotation>(`/quotations/${id}/quote`, payload).then((r) => r.data),
+  acceptQuotation: (id: string, payload: Record<string, unknown>) =>
+    apiClient.post<Order>(`/quotations/${id}/accept`, payload).then((r) => r.data),
+  downloadInvoice: (id: string) =>
+    apiClient.get<Blob>(`/quotations/${id}/invoice`, { responseType: "blob" }).then((r) => r.data),
+  listRecurring: () => apiClient.get<RecurringOrder[]>("/wholesale/recurring").then((r) => r.data),
+  createRecurring: (payload: Record<string, unknown>) =>
+    apiClient.post<RecurringOrder>("/wholesale/recurring", payload).then((r) => r.data),
+  updateRecurringStatus: (id: string, status: string) =>
+    apiClient.patch<RecurringOrder>(`/wholesale/recurring/${id}/status`, { status }).then((r) => r.data),
+};
+
+export const logisticsApi = {
+  zones: () => apiClient.get<DeliveryZone[]>("/deliveries/zones").then((r) => r.data),
+  myAssignments: () => apiClient.get<DeliveryAssignment[]>("/deliveries/my-assignments").then((r) => r.data),
+  orderTracking: (orderId: string) =>
+    apiClient.get<DeliveryAssignment[]>(`/deliveries/order/${orderId}`).then((r) => r.data),
+  updateStatus: (id: string, payload: { status: string; notes?: string; recipientConfirmationCode?: string }) =>
+    apiClient.patch<DeliveryAssignment>(`/deliveries/assignments/${id}/status`, payload).then((r) => r.data),
+  uploadProof: (id: string, payload: { file: File; receiverName?: string; notes?: string }) => {
+    const fd = new FormData();
+    fd.append("file", payload.file);
+    if (payload.receiverName) fd.append("receiverName", payload.receiverName);
+    if (payload.notes) fd.append("notes", payload.notes);
+    return apiClient
+      .post<DeliveryAssignment>(`/deliveries/assignments/${id}/proof-upload`, fd, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
+};
+
+export const supportApi = {
+  myTickets: () => apiClient.get<SupportTicket[]>("/support/tickets").then((r) => r.data),
+  createTicket: (payload: Record<string, unknown>) =>
+    apiClient.post<SupportTicket>("/support/tickets", payload).then((r) => r.data),
+  myDisputes: () => apiClient.get<OrderDispute[]>("/disputes/my").then((r) => r.data),
+  raiseDispute: (orderId: string, payload: Record<string, unknown>) =>
+    apiClient.post<OrderDispute>(`/orders/${orderId}/disputes`, payload).then((r) => r.data),
+};
+
 export const marketPriceApi = {
   search: (params?: { commodity?: string; state?: string; market?: string }) =>
     apiClient.get<MarketPriceFeed>("/market-prices", { params }).then((r) => r.data),
+  compare: (params: { commodity: string; state?: string }) =>
+    apiClient.get<MarketPriceFeed>("/market-prices/compare", { params }).then((r) => r.data),
 };
 
 export const expertApi = {
@@ -308,6 +542,14 @@ export const adminApi = {
   suppliers: () => apiClient.get<SupplierProfile[]>("/admin/suppliers").then((r) => r.data),
   verifySupplier: (supplierId: string, status: string, note?: string) =>
     apiClient.patch<MessageResponse>(`/admin/suppliers/${supplierId}/verify`, { status, note }).then((r) => r.data),
+  farmers: () => apiClient.get<FarmerProfile[]>("/admin/farmers").then((r) => r.data),
+  verifyFarmer: (farmerProfileId: string, status: string, note?: string) =>
+    apiClient.patch<MessageResponse>(`/admin/farmers/${farmerProfileId}/verify`, { status, note }).then((r) => r.data),
+  deliveryPartners: () => apiClient.get<DeliveryPartnerProfile[]>("/admin/delivery-partners").then((r) => r.data),
+  verifyDeliveryPartner: (partnerId: string, status: string, note?: string) =>
+    apiClient
+      .patch<MessageResponse>(`/admin/delivery-partners/${partnerId}/verify`, { status, note })
+      .then((r) => r.data),
   products: (page = 0, size = 25) =>
     apiClient.get<PagedResponse<Product>>("/admin/products", { params: { page, size } }).then((r) => r.data),
   moderateProduct: (id: string, status: string, note?: string) =>
@@ -316,6 +558,29 @@ export const adminApi = {
     apiClient.get<PagedResponse<ProduceListing>>("/admin/produce", { params: { page, size } }).then((r) => r.data),
   moderateProduce: (id: string, status: string, note?: string) =>
     apiClient.patch<ProduceListing>(`/admin/produce/${id}/moderate`, { status, note }).then((r) => r.data),
+  sellerOrders: () => apiClient.get<SellerOrder[]>("/admin/seller-orders").then((r) => r.data),
+  deliveries: () => apiClient.get<DeliveryAssignment[]>("/admin/deliveries").then((r) => r.data),
+  assignDelivery: (payload: Record<string, unknown>) =>
+    apiClient.post<DeliveryAssignment>("/admin/deliveries/assign", payload).then((r) => r.data),
+  payouts: () => apiClient.get<Payout[]>("/admin/payouts").then((r) => r.data),
+  settlePayout: (payload: { sellerUserId: string; payoutMethod?: string; notes?: string }) =>
+    apiClient.post<Payout>("/admin/payouts", payload).then((r) => r.data),
+  payments: () => apiClient.get<PaymentTransaction[]>("/admin/payments").then((r) => r.data),
+  refunds: () => apiClient.get<Refund[]>("/admin/refunds").then((r) => r.data),
+  issueRefund: (payload: { orderId: string; sellerOrderId?: string; amountInr: number; reason: string }) =>
+    apiClient.post<Refund>("/admin/refunds", payload).then((r) => r.data),
+  supportTickets: () => apiClient.get<SupportTicket[]>("/admin/support/tickets").then((r) => r.data),
+  respondTicket: (id: string, payload: { status: string; adminResponse: string }) =>
+    apiClient.patch<SupportTicket>(`/admin/support/tickets/${id}`, payload).then((r) => r.data),
+  disputes: () => apiClient.get<OrderDispute[]>("/admin/disputes").then((r) => r.data),
+  resolveDispute: (id: string, payload: { status: string; resolutionOutcome: string; resolutionNote: string }) =>
+    apiClient.patch<OrderDispute>(`/admin/disputes/${id}/resolve`, payload).then((r) => r.data),
+  settings: () =>
+    apiClient
+      .get<{ id: string; settingKey: string; settingValue: string; description?: string }[]>("/admin/settings")
+      .then((r) => r.data),
+  updateSetting: (key: string, value: string) =>
+    apiClient.put(`/admin/settings/${key}`, { value }).then((r) => r.data),
   auditLogs: (action?: string, page = 0, size = 25) =>
     apiClient
       .get<
@@ -362,4 +627,9 @@ export const adminApi = {
         integrations: { integration: string; provider: string; configured: boolean; statusNote: string }[];
       }>("/admin/system-health")
       .then((r) => r.data),
+  categories: () => apiClient.get<ProductCategory[]>("/admin/categories").then((r) => r.data),
+  createCategory: (payload: { name: string; description?: string; iconName?: string; active?: boolean }) =>
+    apiClient.post<ProductCategory>("/admin/categories", payload).then((r) => r.data),
+  updateCategory: (id: string, payload: { name: string; description?: string; iconName?: string; active?: boolean }) =>
+    apiClient.patch<ProductCategory>(`/admin/categories/${id}`, payload).then((r) => r.data),
 };

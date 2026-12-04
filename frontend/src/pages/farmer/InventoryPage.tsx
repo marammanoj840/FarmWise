@@ -153,7 +153,7 @@ export function InventoryPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Inventory & Resources</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Manage seeds, fertilizers, pesticides, equipment, irrigation supplies, and low-stock thresholds.
           </p>
         </div>
@@ -167,7 +167,7 @@ export function InventoryPage() {
           type="button"
           onClick={() => setCatFilter("")}
           className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-            !catFilter ? "bg-[#10402E] text-white dark:bg-[#2A8C55]" : "bg-white dark:bg-[#0F211A]"
+            !catFilter ? "bg-[#17283D] text-white dark:bg-[#F18B45]" : "bg-white dark:bg-[#17283D]"
           }`}
         >
           All Categories
@@ -178,7 +178,7 @@ export function InventoryPage() {
             type="button"
             onClick={() => setCatFilter(c)}
             className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-              catFilter === c ? "bg-[#10402E] text-white dark:bg-[#2A8C55]" : "bg-white dark:bg-[#0F211A]"
+              catFilter === c ? "bg-[#17283D] text-white dark:bg-[#F18B45]" : "bg-white dark:bg-[#17283D]"
             }`}
           >
             {c.replace(/_/g, " ")}
@@ -200,7 +200,7 @@ export function InventoryPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h2 className="font-bold">{item.name}</h2>
-                    <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">{item.category.replace(/_/g, " ")}</p>
+                    <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">{item.category.replace(/_/g, " ")}</p>
                   </div>
                   {item.lowStock ? (
                     <Badge tone="red">
@@ -211,25 +211,25 @@ export function InventoryPage() {
                   )}
                 </div>
 
-                <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-[#EEF3EE] p-3 text-xs dark:bg-[#152B22]">
+                <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-[#F5F1E8] p-3 text-xs dark:bg-[#263B53]">
                   <div>
-                    <span className="text-[#4B6358] dark:text-[#9EB7AB]">Available</span>
+                    <span className="text-[#667085] dark:text-[#A9B4C4]">Available</span>
                     <p className="text-base font-bold">
                       {item.quantity} {item.unit}
                     </p>
                   </div>
                   <div>
-                    <span className="text-[#4B6358] dark:text-[#9EB7AB]">Unit Cost</span>
+                    <span className="text-[#667085] dark:text-[#A9B4C4]">Unit Cost</span>
                     <p className="text-base font-bold">{formatCurrencyINR(item.unitCostInr)}</p>
                   </div>
                 </div>
-                <p className="mt-2 text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+                <p className="mt-2 text-xs text-[#667085] dark:text-[#A9B4C4]">
                   Reorder alert at ≤ {item.reorderThreshold} {item.unit}
                   {item.supplierName ? ` • Supplier: ${item.supplierName}` : ""}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E9EFE9] pt-3 dark:border-[#1D392E]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E1D8] pt-3 dark:border-[#2C415A]">
                 <Button
                   size="sm"
                   variant="secondary"
@@ -351,21 +351,21 @@ export function InventoryPage() {
       >
         <div className="space-y-3">
           {(history || []).map((tx) => (
-            <div key={tx.id} className="rounded-xl border border-[#DCE5DC] p-3 text-xs dark:border-[#203D31]">
+            <div key={tx.id} className="rounded-xl border border-[#E5E1D8] p-3 text-xs dark:border-[#2C415A]">
               <div className="flex items-center justify-between">
                 <Badge tone={tx.quantityDelta >= 0 ? "green" : "amber"}>{tx.transactionType}</Badge>
                 <span className="font-bold">
                   {tx.quantityDelta > 0 ? `+${tx.quantityDelta}` : tx.quantityDelta} {historyTarget?.unit}
                 </span>
               </div>
-              <p className="mt-1.5 text-[#4B6358] dark:text-[#9EB7AB]">
+              <p className="mt-1.5 text-[#667085] dark:text-[#A9B4C4]">
                 {formatDate(tx.transactionDate)} • Cost: {formatCurrencyINR(tx.unitCostInr)}
               </p>
               {tx.referenceNote && <p className="mt-1">{tx.referenceNote}</p>}
             </div>
           ))}
           {(!history || history.length === 0) && (
-            <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">No stock transactions logged yet.</p>
+            <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">No stock transactions logged yet.</p>
           )}
         </div>
       </Drawer>

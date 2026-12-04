@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider, getHomePathForRole, useAuth } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -22,14 +22,35 @@ const ContactPage = lazy(() => import("@/pages/public/ContactPage").then((m) => 
 const FaqPage = lazy(() => import("@/pages/public/FaqPage").then((m) => ({ default: m.FaqPage })));
 const PrivacyPage = lazy(() => import("@/pages/public/LegalPages").then((m) => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import("@/pages/public/LegalPages").then((m) => ({ default: m.TermsPage })));
+const NotFoundPage = lazy(() => import("@/pages/public/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 const LoginPage = lazy(() => import("@/pages/public/AuthPages").then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import("@/pages/public/AuthPages").then((m) => ({ default: m.RegisterPage })));
 const ForgotPasswordPage = lazy(() => import("@/pages/public/AuthPages").then((m) => ({ default: m.ForgotPasswordPage })));
 const ResetPasswordPage = lazy(() => import("@/pages/public/AuthPages").then((m) => ({ default: m.ResetPasswordPage })));
 const VerifyEmailPage = lazy(() => import("@/pages/public/AuthPages").then((m) => ({ default: m.VerifyEmailPage })));
+const FarmerStorefrontPublicPage = lazy(() =>
+  import("@/pages/public/FarmerStorefrontPublicPage").then((m) => ({ default: m.FarmerStorefrontPublicPage })),
+);
+const ProductDetailPage = lazy(() =>
+  import("@/pages/public/ProductDetailPage").then((m) => ({ default: m.ProductDetailPage })),
+);
 
-// Farmer Portal (Lazy-loaded per module)
+// Farmer Portal
 const FarmerDashboardPage = lazy(() => import("@/pages/farmer/FarmerDashboardPage").then((m) => ({ default: m.FarmerDashboardPage })));
+const CropRecommendationsPage = lazy(() =>
+  import("@/pages/farmer/CropRecommendationsPage").then((m) => ({ default: m.CropRecommendationsPage })),
+);
+const CropDoctorPage = lazy(() => import("@/pages/farmer/CropDoctorPage").then((m) => ({ default: m.CropDoctorPage })));
+const CropCalendarPage = lazy(() => import("@/pages/farmer/CropCalendarPage").then((m) => ({ default: m.CropCalendarPage })));
+const FarmerStorePortalPage = lazy(() =>
+  import("@/pages/farmer/FarmerStorePortalPage").then((m) => ({ default: m.FarmerStorePortalPage })),
+);
+const SellerProductsPage = lazy(() =>
+  import("@/pages/seller/SellerProductsPage").then((m) => ({ default: m.SellerProductsPage })),
+);
+const SellerOrdersPage = lazy(() =>
+  import("@/pages/seller/SellerOrdersPage").then((m) => ({ default: m.SellerOrdersPage })),
+);
 const FarmsPage = lazy(() => import("@/pages/farmer/FarmsPage").then((m) => ({ default: m.FarmsPage })));
 const FarmDetailPage = lazy(() => import("@/pages/farmer/FarmDetailPage").then((m) => ({ default: m.FarmDetailPage })));
 const CropsPage = lazy(() => import("@/pages/farmer/CropsPage").then((m) => ({ default: m.CropsPage })));
@@ -48,9 +69,12 @@ const MarketplacePage = lazy(() => import("@/pages/shared/MarketplacePage").then
 const ExpertsDirectoryPage = lazy(() => import("@/pages/shared/ExpertsDirectoryPage").then((m) => ({ default: m.ExpertsDirectoryPage })));
 const NotificationsPage = lazy(() => import("@/pages/shared/NotificationsPage").then((m) => ({ default: m.NotificationsPage })));
 const ProfileSettingsPage = lazy(() => import("@/pages/shared/ProfileSettingsPage").then((m) => ({ default: m.ProfileSettingsPage })));
+const SupportDisputesPage = lazy(() => import("@/pages/shared/SupportDisputesPage").then((m) => ({ default: m.SupportDisputesPage })));
 const ExpertPortalPage = lazy(() => import("@/pages/roles/ExpertPortalPage").then((m) => ({ default: m.ExpertPortalPage })));
 const SupplierPortalPage = lazy(() => import("@/pages/roles/SupplierPortalPage").then((m) => ({ default: m.SupplierPortalPage })));
 const BuyerPortalPage = lazy(() => import("@/pages/roles/BuyerPortalPage").then((m) => ({ default: m.BuyerPortalPage })));
+const WholesalePortalPage = lazy(() => import("@/pages/roles/WholesalePortalPage").then((m) => ({ default: m.WholesalePortalPage })));
+const DeliveryPortalPage = lazy(() => import("@/pages/roles/DeliveryPortalPage").then((m) => ({ default: m.DeliveryPortalPage })));
 
 // Admin Portal
 const AdminDashboardPage = lazy(() => import("@/pages/admin/AdminDashboardPage").then((m) => ({ default: m.AdminDashboardPage })));
@@ -76,8 +100,12 @@ function ProtectedRoute({
   allowedRoles?: UserRole[];
 }) {
   const { isAuthenticated, isLoading, user, hasRole } = useAuth();
+  const location = useLocation();
   if (isLoading) return <LoadingScreen />;
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!isAuthenticated) {
+    const redirect = encodeURIComponent(`${location.pathname}${location.search}`);
+    return <Navigate to={`/login?redirect=${redirect}`} replace />;
+  }
   if (allowedRoles && !hasRole(...allowedRoles)) {
     return <Navigate to={getHomePathForRole(user?.primaryRole)} replace />;
   }
@@ -91,7 +119,8 @@ function RoleRedirect() {
 
 export function AppRoutes() {
   return (
-    <Routes>
+    <Suspense fallback={<LoadingScreen />}>
+      <Routes>
       {/* Public Website */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
@@ -101,6 +130,11 @@ export function AppRoutes() {
         <Route path="/solutions" element={<SolutionsPage />} />
         <Route path="/resources" element={<ResourcesPage />} />
         <Route path="/marketplace" element={<MarketplacePage />} />
+        <Route path="/marketplace/product/:id" element={<ProductDetailPage />} />
+        <Route path="/farmers/:slugOrId" element={<FarmerStorefrontPublicPage />} />
+        <Route path="/cart" element={<Navigate to="/app/marketplace?cart=1" replace />} />
+        <Route path="/checkout" element={<Navigate to="/app/marketplace?checkout=1" replace />} />
+        <Route path="/orders" element={<Navigate to="/app/marketplace?tab=orders" replace />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
@@ -110,6 +144,48 @@ export function AppRoutes() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+      </Route>
+
+      {/* Authenticated Top-Level Farmer & Seller Screens */}
+      <Route
+        element={
+          <ProtectedRoute>
+            <PortalLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute allowedRoles={["FARMER", "ADMIN", "SUPER_ADMIN"]}>
+              <FarmerDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/crop-recommendations"
+          element={
+            <ProtectedRoute allowedRoles={["FARMER", "EXPERT", "ADMIN", "SUPER_ADMIN"]}>
+              <CropRecommendationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/seller/products"
+          element={
+            <ProtectedRoute allowedRoles={["FARMER", "SUPPLIER", "ADMIN", "SUPER_ADMIN"]}>
+              <SellerProductsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/seller/orders"
+          element={
+            <ProtectedRoute allowedRoles={["FARMER", "SUPPLIER", "ADMIN", "SUPER_ADMIN"]}>
+              <SellerOrdersPage />
+            </ProtectedRoute>
+          }
+        />
       </Route>
 
       {/* Authenticated Role Portals */}
@@ -125,15 +201,47 @@ export function AppRoutes() {
         <Route
           path="farmer"
           element={
-            <ProtectedRoute allowedRoles={["FARMER", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["FARMER", "ADMIN", "SUPER_ADMIN"]}>
               <FarmerDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="recommendations"
+          element={
+            <ProtectedRoute allowedRoles={["FARMER", "EXPERT", "ADMIN", "SUPER_ADMIN"]}>
+              <CropRecommendationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="crop-doctor"
+          element={
+            <ProtectedRoute allowedRoles={["FARMER", "EXPERT", "ADMIN", "SUPER_ADMIN"]}>
+              <CropDoctorPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="calendar"
+          element={
+            <ProtectedRoute allowedRoles={["FARMER", "ADMIN", "SUPER_ADMIN"]}>
+              <CropCalendarPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="farmer/store"
+          element={
+            <ProtectedRoute allowedRoles={["FARMER", "ADMIN", "SUPER_ADMIN"]}>
+              <FarmerStorePortalPage />
             </ProtectedRoute>
           }
         />
         <Route
           path="farms"
           element={
-            <ProtectedRoute allowedRoles={["FARMER", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["FARMER", "ADMIN", "SUPER_ADMIN"]}>
               <FarmsPage />
             </ProtectedRoute>
           }
@@ -141,7 +249,7 @@ export function AppRoutes() {
         <Route
           path="farms/:id"
           element={
-            <ProtectedRoute allowedRoles={["FARMER", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["FARMER", "ADMIN", "SUPER_ADMIN"]}>
               <FarmDetailPage />
             </ProtectedRoute>
           }
@@ -149,7 +257,7 @@ export function AppRoutes() {
         <Route
           path="crops"
           element={
-            <ProtectedRoute allowedRoles={["FARMER", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["FARMER", "ADMIN", "SUPER_ADMIN"]}>
               <CropsPage />
             </ProtectedRoute>
           }
@@ -157,7 +265,7 @@ export function AppRoutes() {
         <Route
           path="cultivation"
           element={
-            <ProtectedRoute allowedRoles={["FARMER", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["FARMER", "ADMIN", "SUPER_ADMIN"]}>
               <CultivationPage />
             </ProtectedRoute>
           }
@@ -165,7 +273,7 @@ export function AppRoutes() {
         <Route
           path="inventory"
           element={
-            <ProtectedRoute allowedRoles={["FARMER", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["FARMER", "ADMIN", "SUPER_ADMIN"]}>
               <InventoryPage />
             </ProtectedRoute>
           }
@@ -173,7 +281,7 @@ export function AppRoutes() {
         <Route
           path="finance"
           element={
-            <ProtectedRoute allowedRoles={["FARMER", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["FARMER", "ADMIN", "SUPER_ADMIN"]}>
               <FinancePage />
             </ProtectedRoute>
           }
@@ -181,7 +289,7 @@ export function AppRoutes() {
         <Route
           path="reports"
           element={
-            <ProtectedRoute allowedRoles={["FARMER", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["FARMER", "ADMIN", "SUPER_ADMIN"]}>
               <ReportsPage />
             </ProtectedRoute>
           }
@@ -189,7 +297,7 @@ export function AppRoutes() {
         <Route
           path="weather"
           element={
-            <ProtectedRoute allowedRoles={["FARMER", "EXPERT", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["FARMER", "EXPERT", "ADMIN", "SUPER_ADMIN"]}>
               <WeatherPage />
             </ProtectedRoute>
           }
@@ -197,7 +305,7 @@ export function AppRoutes() {
         <Route
           path="soil-intelligence"
           element={
-            <ProtectedRoute allowedRoles={["FARMER", "EXPERT", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["FARMER", "EXPERT", "ADMIN", "SUPER_ADMIN"]}>
               <SoilIntelligencePage />
             </ProtectedRoute>
           }
@@ -205,7 +313,7 @@ export function AppRoutes() {
         <Route
           path="assistant"
           element={
-            <ProtectedRoute allowedRoles={["FARMER", "EXPERT", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["FARMER", "EXPERT", "ADMIN", "SUPER_ADMIN"]}>
               <AssistantPage />
             </ProtectedRoute>
           }
@@ -213,7 +321,7 @@ export function AppRoutes() {
         <Route
           path="produce"
           element={
-            <ProtectedRoute allowedRoles={["FARMER", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["FARMER", "ADMIN", "SUPER_ADMIN"]}>
               <ProducePage />
             </ProtectedRoute>
           }
@@ -222,13 +330,15 @@ export function AppRoutes() {
         <Route path="market-prices" element={<MarketPricesPage />} />
         <Route path="experts" element={<ExpertsDirectoryPage />} />
         <Route path="marketplace" element={<MarketplacePage />} />
+        <Route path="orders" element={<Navigate to="/app/marketplace?tab=orders" replace />} />
+        <Route path="support" element={<SupportDisputesPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="profile" element={<ProfileSettingsPage />} />
 
         <Route
           path="expert"
           element={
-            <ProtectedRoute allowedRoles={["EXPERT", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["EXPERT", "ADMIN", "SUPER_ADMIN"]}>
               <ExpertPortalPage />
             </ProtectedRoute>
           }
@@ -236,7 +346,7 @@ export function AppRoutes() {
         <Route
           path="supplier"
           element={
-            <ProtectedRoute allowedRoles={["SUPPLIER", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["SUPPLIER", "ADMIN", "SUPER_ADMIN"]}>
               <SupplierPortalPage />
             </ProtectedRoute>
           }
@@ -244,8 +354,24 @@ export function AppRoutes() {
         <Route
           path="buyer"
           element={
-            <ProtectedRoute allowedRoles={["BUYER", "ADMIN"]}>
+            <ProtectedRoute allowedRoles={["BUYER", "ADMIN", "SUPER_ADMIN"]}>
               <BuyerPortalPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="wholesale"
+          element={
+            <ProtectedRoute allowedRoles={["WHOLESALE_BUYER", "BUYER", "FARMER", "ADMIN", "SUPER_ADMIN"]}>
+              <WholesalePortalPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="delivery"
+          element={
+            <ProtectedRoute allowedRoles={["DELIVERY_PARTNER", "ADMIN", "SUPER_ADMIN"]}>
+              <DeliveryPortalPage />
             </ProtectedRoute>
           }
         />
@@ -253,7 +379,7 @@ export function AppRoutes() {
         <Route
           path="admin"
           element={
-            <ProtectedRoute allowedRoles={["ADMIN"]}>
+            <ProtectedRoute allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
               <AdminDashboardPage />
             </ProtectedRoute>
           }
@@ -261,7 +387,7 @@ export function AppRoutes() {
         <Route
           path="admin/users"
           element={
-            <ProtectedRoute allowedRoles={["ADMIN"]}>
+            <ProtectedRoute allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
               <AdminUsersPage />
             </ProtectedRoute>
           }
@@ -269,7 +395,7 @@ export function AppRoutes() {
         <Route
           path="admin/moderation"
           element={
-            <ProtectedRoute allowedRoles={["ADMIN"]}>
+            <ProtectedRoute allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
               <AdminModerationPage />
             </ProtectedRoute>
           }
@@ -277,15 +403,16 @@ export function AppRoutes() {
         <Route
           path="admin/audit-logs"
           element={
-            <ProtectedRoute allowedRoles={["ADMIN"]}>
+            <ProtectedRoute allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
               <AdminAuditHealthPage />
             </ProtectedRoute>
           }
         />
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   );
 }
 

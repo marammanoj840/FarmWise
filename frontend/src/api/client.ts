@@ -94,7 +94,16 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 });
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const contentType = String(response.headers?.["content-type"] || "");
+    const isBlob = response.config?.responseType === "blob";
+    if (!isBlob && contentType.includes("text/html") && typeof response.data === "string") {
+      return Promise.reject(
+        new Error("API proxy routing error: received HTML instead of JSON from the server."),
+      );
+    }
+    return response;
+  },
   async (error: AxiosError) => {
     const original = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
     const isAuthRoute = original?.url?.includes("/auth/login") || original?.url?.includes("/auth/refresh");

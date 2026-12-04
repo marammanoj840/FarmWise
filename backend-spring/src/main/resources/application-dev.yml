@@ -15,9 +15,6 @@ management:
 app:
   jwt:
     allow-ephemeral-dev-secret: true
-  seed-demo-data: ${SEED_DEMO_DATA:true}
-  demo:
-    default-password: ${DEMO_DEFAULT_PASSWORD:FarmWiseDemo#2026}
 
 logging:
   level:

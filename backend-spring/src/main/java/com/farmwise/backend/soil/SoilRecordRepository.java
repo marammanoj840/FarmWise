@@ -10,4 +10,6 @@ public interface SoilRecordRepository extends JpaRepository<SoilRecordEntity, UU
     Page<SoilRecordEntity> findByFarmerIdOrderByTestDateDesc(UUID farmerId, Pageable pageable);
 
     List<SoilRecordEntity> findByFarmIdOrderByTestDateDesc(UUID farmId);
+
+    List<SoilRecordEntity> findByFarmerIdAndFarmIdOrderByTestDateDesc(UUID farmerId, UUID farmId);
 }

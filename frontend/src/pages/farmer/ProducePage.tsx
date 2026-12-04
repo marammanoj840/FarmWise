@@ -87,7 +87,7 @@ export function ProducePage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Farmer Produce Marketplace</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             List harvested or upcoming crop lots directly for buyers and manage price inquiries.
           </p>
         </div>
@@ -111,7 +111,7 @@ export function ProducePage() {
                   <h2 className="text-lg font-bold">
                     {l.cropName} {l.variety ? `(${l.variety})` : ""}
                   </h2>
-                  <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">{l.location}</p>
+                  <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">{l.location}</p>
                 </div>
                 <div className="flex gap-1.5">
                   <Badge tone="green">{l.listingStatus}</Badge>
@@ -119,28 +119,28 @@ export function ProducePage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#EEF3EE] p-3 text-xs dark:bg-[#152B22]">
+              <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#F5F1E8] p-3 text-xs dark:bg-[#263B53]">
                 <div>
-                  <span className="text-[#4B6358]">Quantity</span>
+                  <span className="text-[#667085]">Quantity</span>
                   <p className="font-bold">
                     {l.quantity} {l.unit}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[#4B6358]">Expected Price</span>
+                  <span className="text-[#667085]">Expected Price</span>
                   <p className="font-bold">
                     {formatCurrencyINR(l.expectedPriceInr)}/{l.unit.toLowerCase()}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[#4B6358]">Harvest Date</span>
+                  <span className="text-[#667085]">Harvest Date</span>
                   <p className="font-bold">{formatDate(l.harvestDate)}</p>
                 </div>
               </div>
 
-              {l.qualityNotes && <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">{l.qualityNotes}</p>}
+              {l.qualityNotes && <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">{l.qualityNotes}</p>}
 
-              <div className="flex justify-between border-t border-[#E9EFE9] pt-3 dark:border-[#1D392E]">
+              <div className="flex justify-between border-t border-[#E5E1D8] pt-3 dark:border-[#2C415A]">
                 <Button
                   size="sm"
                   variant="secondary"
@@ -224,9 +224,9 @@ export function ProducePage() {
                 Requested: <strong>{inq.requestedQuantity}</strong> • Offered:{" "}
                 <strong>{inq.offeredPriceInr ? formatCurrencyINR(inq.offeredPriceInr) : "Ask price"}</strong>
               </p>
-              <p className="text-[#4B6358] dark:text-[#9EB7AB]">{inq.message}</p>
+              <p className="text-[#667085] dark:text-[#A9B4C4]">{inq.message}</p>
               {inq.farmerReply ? (
-                <p className="rounded-lg bg-[#EEF3EE] p-2 dark:bg-[#152B22]">
+                <p className="rounded-lg bg-[#F5F1E8] p-2 dark:bg-[#263B53]">
                   <strong>Your Reply:</strong> {inq.farmerReply}
                 </p>
               ) : (
@@ -236,7 +236,7 @@ export function ProducePage() {
                     placeholder="Write response to buyer..."
                     value={replyText[inq.id] || ""}
                     onChange={(e) => setReplyText((prev) => ({ ...prev, [inq.id]: e.target.value }))}
-                    className="min-h-9 w-full rounded-lg border border-[#C9D6CA] px-3 text-xs dark:border-[#244337] dark:bg-[#0D1E17]"
+                    className="min-h-9 w-full rounded-lg border border-[#E5E1D8] px-3 text-xs dark:border-[#2C415A] dark:bg-[#0F1B2B]"
                   />
                   <div className="flex gap-2">
                     <Button
@@ -260,7 +260,7 @@ export function ProducePage() {
             </Card>
           ))}
           {(!inquiries || inquiries.length === 0) && (
-            <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">No buyer inquiries received yet.</p>
+            <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">No buyer inquiries received yet.</p>
           )}
         </div>
       </Drawer>

@@ -17,6 +17,7 @@ public final class FarmDtos {
     public record FarmLocationDto(
             @Size(max = 255) String addressLine,
             @NotBlank @Size(max = 120) String villageOrCity,
+            @Size(max = 120) String mandal,
             @NotBlank @Size(max = 120) String district,
             @NotBlank @Size(max = 120) String state,
             @Size(max = 100) String country,

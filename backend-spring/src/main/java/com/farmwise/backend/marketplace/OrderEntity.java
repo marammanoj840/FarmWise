@@ -53,6 +53,24 @@ public class OrderEntity extends BaseAuditEntity {
     @Column(name = "notes", columnDefinition = "TEXT")
     private String notes;
 
+    @Column(name = "idempotency_key", length = 120)
+    private String idempotencyKey;
+
+    @Column(name = "delivery_mode", nullable = false, length = 32)
+    private String deliveryMode = "FARMWISE_PARTNER";
+
+    @Column(name = "subtotal_inr", nullable = false, precision = 14, scale = 2)
+    private BigDecimal subtotalInr = BigDecimal.ZERO;
+
+    @Column(name = "delivery_fee_inr", nullable = false, precision = 14, scale = 2)
+    private BigDecimal deliveryFeeInr = BigDecimal.ZERO;
+
+    @Column(name = "tax_inr", nullable = false, precision = 14, scale = 2)
+    private BigDecimal taxInr = BigDecimal.ZERO;
+
+    @Column(name = "discount_inr", nullable = false, precision = 14, scale = 2)
+    private BigDecimal discountInr = BigDecimal.ZERO;
+
     public String getOrderNumber() {
         return orderNumber;
     }
@@ -164,4 +182,17 @@ public class OrderEntity extends BaseAuditEntity {
     public void setNotes(String notes) {
         this.notes = notes;
     }
+
+    public String getIdempotencyKey() { return idempotencyKey; }
+    public void setIdempotencyKey(String idempotencyKey) { this.idempotencyKey = idempotencyKey; }
+    public String getDeliveryMode() { return deliveryMode; }
+    public void setDeliveryMode(String deliveryMode) { this.deliveryMode = deliveryMode; }
+    public BigDecimal getSubtotalInr() { return subtotalInr; }
+    public void setSubtotalInr(BigDecimal subtotalInr) { this.subtotalInr = subtotalInr; }
+    public BigDecimal getDeliveryFeeInr() { return deliveryFeeInr; }
+    public void setDeliveryFeeInr(BigDecimal deliveryFeeInr) { this.deliveryFeeInr = deliveryFeeInr; }
+    public BigDecimal getTaxInr() { return taxInr; }
+    public void setTaxInr(BigDecimal taxInr) { this.taxInr = taxInr; }
+    public BigDecimal getDiscountInr() { return discountInr; }
+    public void setDiscountInr(BigDecimal discountInr) { this.discountInr = discountInr; }
 }

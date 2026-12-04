@@ -9,7 +9,10 @@ interface FieldWrapperProps {
 }
 
 const baseFieldClass =
-  "w-full min-h-11 rounded-xl border border-[#C9D6CA] bg-white px-3.5 py-2.5 text-sm text-[#11211B] placeholder:text-[#6B8277] transition focus:border-[#2A8C55] focus:outline-none focus:ring-2 focus:ring-[#2A8C55]/25 disabled:bg-slate-100 dark:border-[#244337] dark:bg-[#0D1E17] dark:text-[#EEF4F0] dark:placeholder:text-[#789286] dark:focus:border-[#4FD085]";
+  "w-full min-h-11 rounded-xl border border-[#E5E1D8] bg-white px-3.5 py-2.5 text-sm text-[#17283D] placeholder:text-[#667085] transition focus:border-[#F18B45] focus:outline-none focus:ring-2 focus:ring-[#F18B45]/25 disabled:bg-[#EFEAE0] dark:border-[#2C415A] dark:bg-[#17283D] dark:text-[#F5F1E8] dark:placeholder:text-[#8E9BB0] dark:focus:border-[#F18B45]";
+
+const selectFieldClass =
+  "w-full h-11 rounded-xl border border-[#E5E1D8] bg-white px-3.5 py-0 text-sm leading-normal text-[#17283D] transition focus:border-[#F18B45] focus:outline-none focus:ring-2 focus:ring-[#F18B45]/25 disabled:bg-[#EFEAE0] dark:border-[#2C415A] dark:bg-[#17283D] dark:text-[#F5F1E8] dark:focus:border-[#F18B45]";
 
 export const Input = forwardRef<
   HTMLInputElement,
@@ -17,20 +20,20 @@ export const Input = forwardRef<
 >(({ label, error, hint, id, required, className = "", ...props }, ref) => {
   const inputId = id || props.name;
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-[#1D352B] dark:text-[#CFE0D6]">
-          {label} {required && <span className="text-red-500">*</span>}
+        <label htmlFor={inputId} className="block text-sm font-medium text-[#17283D] dark:text-[#E5E1D8]">
+          {label} {required && <span className="text-[#C94A4A]">*</span>}
         </label>
       )}
       <input
         ref={ref}
         id={inputId}
-        className={`${baseFieldClass} ${error ? "border-red-500 focus:border-red-500 focus:ring-red-500/25" : ""} ${className}`}
+        className={`${baseFieldClass} ${error ? "border-[#C94A4A] focus:border-[#C94A4A] focus:ring-[#C94A4A]/25" : ""} ${className}`}
         {...props}
       />
-      {error && <p className="text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
-      {!error && hint && <p className="text-xs text-[#597065] dark:text-[#8CA59A]">{hint}</p>}
+      {error && <p className="text-xs font-medium text-[#C94A4A] dark:text-red-400">{error}</p>}
+      {!error && hint && <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">{hint}</p>}
     </div>
   );
 });
@@ -42,22 +45,22 @@ export const Select = forwardRef<
 >(({ label, error, hint, id, required, children, className = "", ...props }, ref) => {
   const selectId = id || props.name;
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       {label && (
-        <label htmlFor={selectId} className="block text-sm font-medium text-[#1D352B] dark:text-[#CFE0D6]">
-          {label} {required && <span className="text-red-500">*</span>}
+        <label htmlFor={selectId} className="block text-sm font-medium text-[#17283D] dark:text-[#E5E1D8]">
+          {label} {required && <span className="text-[#C94A4A]">*</span>}
         </label>
       )}
       <select
         ref={ref}
         id={selectId}
-        className={`${baseFieldClass} ${error ? "border-red-500" : ""} ${className}`}
+        className={`${selectFieldClass} ${error ? "border-[#C94A4A]" : ""} ${className}`}
         {...props}
       >
         {children}
       </select>
-      {error && <p className="text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
-      {!error && hint && <p className="text-xs text-[#597065] dark:text-[#8CA59A]">{hint}</p>}
+      {error && <p className="text-xs font-medium text-[#C94A4A] dark:text-red-400">{error}</p>}
+      {!error && hint && <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">{hint}</p>}
     </div>
   );
 });
@@ -71,19 +74,19 @@ export const Textarea = forwardRef<
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={fieldId} className="block text-sm font-medium text-[#1D352B] dark:text-[#CFE0D6]">
-          {label} {required && <span className="text-red-500">*</span>}
+        <label htmlFor={fieldId} className="block text-sm font-medium text-[#17283D] dark:text-[#E5E1D8]">
+          {label} {required && <span className="text-[#C94A4A]">*</span>}
         </label>
       )}
       <textarea
         ref={ref}
         id={fieldId}
         rows={rows}
-        className={`${baseFieldClass} min-h-24 ${error ? "border-red-500" : ""} ${className}`}
+        className={`${baseFieldClass} min-h-24 ${error ? "border-[#C94A4A]" : ""} ${className}`}
         {...props}
       />
-      {error && <p className="text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
-      {!error && hint && <p className="text-xs text-[#597065] dark:text-[#8CA59A]">{hint}</p>}
+      {error && <p className="text-xs font-medium text-[#C94A4A] dark:text-red-400">{error}</p>}
+      {!error && hint && <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">{hint}</p>}
     </div>
   );
 });

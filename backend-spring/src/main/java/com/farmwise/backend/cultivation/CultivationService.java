@@ -5,6 +5,8 @@ import com.farmwise.backend.common.PagedResponse;
 import com.farmwise.backend.crop.CropService;
 import com.farmwise.backend.cultivation.CultivationDtos.ActivityRequest;
 import com.farmwise.backend.cultivation.CultivationDtos.ActivityResponse;
+import com.farmwise.backend.cultivation.CultivationDtos.LaborRecordRequest;
+import com.farmwise.backend.cultivation.CultivationDtos.LaborRecordResponse;
 import com.farmwise.backend.cultivation.CultivationDtos.TaskRequest;
 import com.farmwise.backend.cultivation.CultivationDtos.TaskResponse;
 import com.farmwise.backend.exception.ResourceNotFoundException;
@@ -14,6 +16,7 @@ import com.farmwise.backend.security.SecurityUtils;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,6 +28,7 @@ public class CultivationService {
 
     private final CultivationActivityRepository activityRepository;
     private final CultivationTaskRepository taskRepository;
+    private final FarmLaborRecordRepository laborRepository;
     private final FarmService farmService;
     private final CropService cropService;
     private final Clock utcClock;
@@ -32,11 +36,13 @@ public class CultivationService {
     public CultivationService(
             CultivationActivityRepository activityRepository,
             CultivationTaskRepository taskRepository,
+            FarmLaborRecordRepository laborRepository,
             FarmService farmService,
             CropService cropService,
             Clock utcClock) {
         this.activityRepository = activityRepository;
         this.taskRepository = taskRepository;
+        this.laborRepository = laborRepository;
         this.farmService = farmService;
         this.cropService = cropService;
         this.utcClock = utcClock;
@@ -122,6 +128,50 @@ public class CultivationService {
         SecurityUtils.assertOwnerOrAdmin(task.getFarmerId(), "cultivation task");
         taskRepository.delete(task);
         return new MessageResponse("Cultivation task deleted.", OffsetDateTime.now(utcClock));
+    }
+
+    @Transactional(readOnly = true)
+    public List<LaborRecordResponse> listLaborRecords(UUID farmId) {
+        UUID farmerId = SecurityUtils.requireCurrentUserId();
+        List<FarmLaborRecordEntity> rows = farmId != null
+                ? laborRepository.findByFarmerIdAndFarmIdOrderByWorkDateDesc(farmerId, farmId)
+                : laborRepository.findByFarmerIdOrderByWorkDateDesc(farmerId);
+        return rows.stream().map(this::toLaborResponse).toList();
+    }
+
+    @Transactional
+    public LaborRecordResponse createLaborRecord(LaborRecordRequest req) {
+        FarmEntity farm = farmService.requireOwnedFarm(req.farmId());
+        if (req.farmCropId() != null) {
+            cropService.requireOwnedFarmCrop(req.farmCropId());
+        }
+        FarmLaborRecordEntity entity = new FarmLaborRecordEntity();
+        entity.setFarmerId(farm.getFarmerId());
+        entity.setFarmId(farm.getId());
+        entity.setFarmCropId(req.farmCropId());
+        entity.setWorkDate(req.workDate());
+        entity.setTaskType(req.taskType().trim());
+        entity.setWorkerCount(req.workerCount());
+        entity.setHoursWorked(req.hoursWorked());
+        entity.setWageTotalInr(req.wageTotalInr());
+        entity.setNotes(req.notes());
+        return toLaborResponse(laborRepository.save(entity));
+    }
+
+    @Transactional
+    public MessageResponse deleteLaborRecord(UUID id) {
+        FarmLaborRecordEntity entity = laborRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Labor record not found."));
+        SecurityUtils.assertOwnerOrAdmin(entity.getFarmerId(), "farm labor record");
+        laborRepository.delete(entity);
+        return new MessageResponse("Farm labor record deleted.", OffsetDateTime.now(utcClock));
+    }
+
+    private LaborRecordResponse toLaborResponse(FarmLaborRecordEntity l) {
+        return new LaborRecordResponse(
+                l.getId(), l.getFarmId(), l.getFarmCropId(), l.getWorkDate(),
+                l.getTaskType(), l.getWorkerCount(), l.getHoursWorked(), l.getWageTotalInr(),
+                l.getNotes(), l.getCreatedAt());
     }
 
     private void applyActivityFields(CultivationActivityEntity entity, ActivityRequest req) {

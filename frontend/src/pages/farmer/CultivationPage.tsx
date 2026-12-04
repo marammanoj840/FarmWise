@@ -131,7 +131,7 @@ export function CultivationPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Cultivation Tracking</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Plan reminders and record field operations across all 9 cultivation lifecycle stages.
           </p>
         </div>
@@ -145,14 +145,14 @@ export function CultivationPage() {
         </div>
       </div>
 
-      <div className="flex gap-2 border-b border-[#DCE5DC] pb-2 dark:border-[#203D31]">
+      <div className="flex gap-2 border-b border-[#E5E1D8] pb-2 dark:border-[#2C415A]">
         <button
           type="button"
           onClick={() => setTab("tasks")}
           className={`rounded-xl px-4 py-2 text-sm font-semibold ${
             tab === "tasks"
-              ? "bg-[#10402E] text-white dark:bg-[#2A8C55]"
-              : "text-[#4B6358] hover:bg-[#EEF3EE] dark:text-[#9EB7AB]"
+              ? "bg-[#17283D] text-white dark:bg-[#F18B45]"
+              : "text-[#667085] hover:bg-[#F5F1E8] dark:text-[#A9B4C4]"
           }`}
         >
           Scheduled Tasks ({tasks?.items.length ?? 0})
@@ -162,8 +162,8 @@ export function CultivationPage() {
           onClick={() => setTab("activities")}
           className={`rounded-xl px-4 py-2 text-sm font-semibold ${
             tab === "activities"
-              ? "bg-[#10402E] text-white dark:bg-[#2A8C55]"
-              : "text-[#4B6358] hover:bg-[#EEF3EE] dark:text-[#9EB7AB]"
+              ? "bg-[#17283D] text-white dark:bg-[#F18B45]"
+              : "text-[#667085] hover:bg-[#F5F1E8] dark:text-[#A9B4C4]"
           }`}
         >
           Activity History ({activities?.items.length ?? 0})
@@ -189,7 +189,7 @@ export function CultivationPage() {
                     <Badge tone={t.status === "COMPLETED" ? "green" : "amber"}>{t.status}</Badge>
                     <Badge tone="slate">{t.stage}</Badge>
                   </div>
-                  <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+                  <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
                     Due: {formatDate(t.dueDate)} • Priority: {t.priority}
                     {t.notes ? ` • ${t.notes}` : ""}
                   </p>
@@ -235,12 +235,12 @@ export function CultivationPage() {
                   <span className="font-bold">{a.title}</span>
                   <Badge tone="green">{a.stage}</Badge>
                 </div>
-                <p className="mt-1 text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+                <p className="mt-1 text-xs text-[#667085] dark:text-[#A9B4C4]">
                   Date: {formatDate(a.activityDate)}
                   {a.inputUsed ? ` • Input: ${a.inputUsed}` : ""}
                   {a.quantity ? ` (${a.quantity} ${a.unit || ""})` : ""} • Cost: {formatCurrencyINR(a.costAmount)}
                 </p>
-                {a.notes && <p className="mt-1 text-xs text-[#4B6358] dark:text-[#9EB7AB]">{a.notes}</p>}
+                {a.notes && <p className="mt-1 text-xs text-[#667085] dark:text-[#A9B4C4]">{a.notes}</p>}
               </div>
               <Button
                 size="sm"

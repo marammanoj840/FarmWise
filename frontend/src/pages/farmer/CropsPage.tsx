@@ -149,7 +149,7 @@ export function CropsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Crop Management</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Track varieties, sowing dates, growth stages, field observations, and harvest yields.
           </p>
         </div>
@@ -194,7 +194,7 @@ export function CropsPage() {
                   <h2 className="text-lg font-bold">
                     {c.cropName} {c.varietyName ? `• ${c.varietyName}` : ""}
                   </h2>
-                  <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+                  <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
                     {c.farmName} • {c.season} • {c.plantedArea} {c.areaUnit}
                   </p>
                 </div>
@@ -204,17 +204,17 @@ export function CropsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#EEF3EE] p-3 text-xs dark:bg-[#152B22]">
+              <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#F5F1E8] p-3 text-xs dark:bg-[#263B53]">
                 <div>
-                  <span className="text-[#4B6358] dark:text-[#9EB7AB]">Sown</span>
+                  <span className="text-[#667085] dark:text-[#A9B4C4]">Sown</span>
                   <p className="font-semibold">{formatDate(c.sowingDate)}</p>
                 </div>
                 <div>
-                  <span className="text-[#4B6358] dark:text-[#9EB7AB]">Est. Harvest</span>
+                  <span className="text-[#667085] dark:text-[#A9B4C4]">Est. Harvest</span>
                   <p className="font-semibold">{formatDate(c.expectedHarvestDate)}</p>
                 </div>
                 <div>
-                  <span className="text-[#4B6358] dark:text-[#9EB7AB]">Yield (Est/Actual)</span>
+                  <span className="text-[#667085] dark:text-[#A9B4C4]">Yield (Est/Actual)</span>
                   <p className="font-semibold">
                     {c.expectedYieldKg ?? "—"} / {c.actualYieldKg ?? "—"} kg
                   </p>
@@ -222,10 +222,10 @@ export function CropsPage() {
               </div>
 
               {c.fieldObservations && (
-                <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">{c.fieldObservations}</p>
+                <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">{c.fieldObservations}</p>
               )}
 
-              <div className="flex justify-end gap-2 border-t border-[#E9EFE9] pt-2.5 dark:border-[#1D392E]">
+              <div className="flex justify-end gap-2 border-t border-[#E5E1D8] pt-2.5 dark:border-[#2C415A]">
                 <Button size="sm" variant="ghost" onClick={() => openEdit(c)} icon={<Edit className="h-3.5 w-3.5" />}>
                   Update Stage / Harvest
                 </Button>

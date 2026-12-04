@@ -14,9 +14,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
     const stored = localStorage.getItem("fw_theme");
     if (stored === "light" || stored === "dark") return stored;
-    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
-      return "dark";
-    }
     return "light";
   });
 

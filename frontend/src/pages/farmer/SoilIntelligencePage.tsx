@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import { AlertTriangle, FlaskConical, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, Plus, Sparkles, Sprout, Trash2 } from "lucide-react";
 import { cropApi, farmApi, soilApi } from "@/api/services";
 import { useToast } from "@/context/ToastContext";
 import { extractErrorMessage, formatDate } from "@/utils/format";
@@ -11,14 +11,23 @@ import { Input, Select, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
 import { Breadcrumbs, EmptyState } from "@/components/ui/Feedback";
 
+function parseOptional(v: unknown): number | null {
+  if (v === null || v === undefined) return null;
+  const s = String(v).trim();
+  if (s === "") return null;
+  const n = Number(s);
+  return Number.isNaN(n) ? null : n;
+}
+
 export function SoilIntelligencePage() {
   const queryClient = useQueryClient();
   const { success, error } = useToast();
   const [tab, setTab] = useState<"soil" | "observations" | "suitability" | "knowledge">("soil");
   const [soilModal, setSoilModal] = useState(false);
   const [obsModal, setObsModal] = useState(false);
-  const [suitSoil, setSuitSoil] = useState("Alluvial Loam");
+  const [suitSoil, setSuitSoil] = useState("Red Sandy Loam");
   const [suitPh, setSuitPh] = useState(6.8);
+  const [analyzeRecordId, setAnalyzeRecordId] = useState<string | null>(null);
 
   const { data: farms } = useQuery({ queryKey: ["farms", "all"], queryFn: () => farmApi.list(undefined, 0, 50) });
   const { data: crops } = useQuery({ queryKey: ["crops", "all"], queryFn: () => cropApi.list(undefined, 0, 50) });
@@ -32,19 +41,23 @@ export function SoilIntelligencePage() {
     queryKey: ["soil", "suitability", suitSoil, suitPh],
     queryFn: () => soilApi.suitability(suitSoil, suitPh),
   });
+  const { data: soilAssessment } = useQuery({
+    queryKey: ["soil", "analyze", analyzeRecordId],
+    queryFn: () => soilApi.analyzeRecord(analyzeRecordId!),
+    enabled: Boolean(analyzeRecordId),
+  });
 
   const soilForm = useForm({
     defaultValues: {
       farmId: "",
-      soilType: "Alluvial Loam",
-      ph: 6.8,
-      nitrogen: 240,
-      phosphorus: 22,
-      potassium: 185,
-      organicCarbonPct: 0.55,
-      moisturePct: 24,
+      soilType: "Red Sandy Loam",
+      ph: "6.8",
+      nitrogen: "",
+      phosphorus: "",
+      potassium: "",
+      organicCarbonPct: "",
+      moisturePct: "",
       fertilityRating: "GOOD",
-      labName: "",
       testDate: new Date().toISOString().slice(0, 10),
       observations: "",
     },
@@ -67,20 +80,25 @@ export function SoilIntelligencePage() {
   const createSoil = useMutation({
     mutationFn: (v: Record<string, unknown>) =>
       soilApi.createRecord({
-        ...v,
+        farmId: v.farmId,
+        soilType: v.soilType,
         ph: Number(v.ph),
-        nitrogen: v.nitrogen ? Number(v.nitrogen) : null,
-        phosphorus: v.phosphorus ? Number(v.phosphorus) : null,
-        potassium: v.potassium ? Number(v.potassium) : null,
-        organicCarbonPct: v.organicCarbonPct ? Number(v.organicCarbonPct) : null,
-        moisturePct: v.moisturePct ? Number(v.moisturePct) : null,
+        nitrogen: parseOptional(v.nitrogen),
+        phosphorus: parseOptional(v.phosphorus),
+        potassium: parseOptional(v.potassium),
+        organicCarbonPct: parseOptional(v.organicCarbonPct),
+        moisturePct: parseOptional(v.moisturePct),
+        fertilityRating: v.fertilityRating,
+        testDate: v.testDate,
+        observations: v.observations || null,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["soil", "records"] });
       setSoilModal(false);
-      success("Soil record saved");
+      soilForm.reset();
+      success("Manual soil reading saved");
     },
-    onError: (err) => error("Failed to save soil test", extractErrorMessage(err)),
+    onError: (err) => error("Failed to save soil reading", extractErrorMessage(err)),
   });
 
   const deleteSoil = useMutation({
@@ -98,35 +116,38 @@ export function SoilIntelligencePage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["soil", "observations"] });
       setObsModal(false);
-      success("Observation logged");
+      obsForm.reset();
+      success("Field observation logged");
     },
     onError: (err) => error("Failed to save observation", extractErrorMessage(err)),
   });
 
   return (
     <div className="space-y-6">
-      <Breadcrumbs items={[{ label: "Dashboard", to: "/app/farmer" }, { label: "Soil & Crop Intelligence" }]} />
+      <Breadcrumbs items={[{ label: "Dashboard", to: "/dashboard" }, { label: "Soil & Field Health" }]} />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold">Soil & Crop Intelligence</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
-            Maintain lab soil test history, pest/disease observations, and crop suitability guidance.
+          <h1 className="font-display text-3xl font-extrabold text-[#17283D] dark:text-[#F5F1E8]">
+            Soil Nutrients &amp; Crop Knowledge
+          </h1>
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
+            Enter known soil readings manually (unknown values stay blank and are never fabricated), log field pests, and review crop suitability.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setObsModal(true)} icon={<Plus className="h-4 w-4" />}>
-            Log Pest / Health Observation
+            Log Field Observation
           </Button>
-          <Button onClick={() => setSoilModal(true)} icon={<Plus className="h-4 w-4" />}>
-            Add Soil Record
+          <Button variant="accent" onClick={() => setSoilModal(true)} icon={<Plus className="h-4 w-4" />}>
+            Enter Manual Soil Readings
           </Button>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 border-b border-[#DCE5DC] pb-2 dark:border-[#203D31]">
+      <div className="flex flex-wrap gap-2 border-b border-[#E5E1D8] pb-2 dark:border-[#2C415A]">
         {[
-          { id: "soil", label: "Soil Test History" },
+          { id: "soil", label: "Manual Soil Readings" },
           { id: "observations", label: "Crop Health & Pests" },
           { id: "suitability", label: "Crop Suitability Checker" },
           { id: "knowledge", label: "Crop Knowledge Base" },
@@ -135,10 +156,10 @@ export function SoilIntelligencePage() {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id as typeof tab)}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold ${
+            className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
               tab === t.id
-                ? "bg-[#10402E] text-white dark:bg-[#2A8C55]"
-                : "text-[#4B6358] hover:bg-[#EEF3EE] dark:text-[#9EB7AB]"
+                ? "bg-[#17283D] text-[#F5F1E8] dark:bg-[#F18B45] dark:text-[#17283D]"
+                : "text-[#667085] hover:bg-[#EFEAE0] dark:text-[#A9B4C4] dark:hover:bg-[#263B53]"
             }`}
           >
             {t.label}
@@ -146,15 +167,15 @@ export function SoilIntelligencePage() {
         ))}
       </div>
 
-      {tab === "soil" && (
-        !soilRecords || soilRecords.items.length === 0 ? (
+      {tab === "soil" &&
+        (!soilRecords || soilRecords.items.length === 0 ? (
           <EmptyState
-            icon={<FlaskConical className="h-6 w-6" />}
-            title="No soil test records yet"
-            description="Record your laboratory soil test results to track NPK nutrients, soil pH, organic carbon, and receive tailored crop suitability guidance."
+            icon={<Sprout className="h-6 w-6" />}
+            title="No manual soil readings recorded yet"
+            description="Record available pH, Nitrogen, Phosphorus, Potassium, and Organic Carbon readings manually. Leave unknown nutrients blank."
             action={
-              <Button size="sm" onClick={() => setSoilModal(true)} icon={<Plus className="h-4 w-4" />}>
-                Add First Soil Record
+              <Button size="sm" variant="accent" onClick={() => setSoilModal(true)} icon={<Plus className="h-4 w-4" />}>
+                Add Manual Soil Reading
               </Button>
             }
           />
@@ -162,40 +183,60 @@ export function SoilIntelligencePage() {
           <div className="grid gap-4 md:grid-cols-2">
             {(soilRecords?.items || []).map((r) => (
               <Card key={r.id} className="space-y-3">
-                <div className="flex items-start justify-between">
+                <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h2 className="font-bold">{r.farmName}</h2>
-                    <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
-                      {r.soilType} • Tested {formatDate(r.testDate)} {r.labName ? `• ${r.labName}` : ""}
+                    <h2 className="font-bold text-[#17283D] dark:text-[#F5F1E8]">{r.farmName}</h2>
+                    <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
+                      {r.soilType} • Recorded {formatDate(r.testDate)}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Badge tone="green">pH {r.ph}</Badge>
+                    <Badge tone="teal">pH {r.ph}</Badge>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setAnalyzeRecordId(r.id)}
+                      icon={<Sparkles className="h-3.5 w-3.5" />}
+                    >
+                      Guidance
+                    </Button>
                     <Button
                       size="sm"
                       variant="ghost"
                       onClick={() => deleteSoil.mutate(r.id)}
-                      icon={<Trash2 className="h-3.5 w-3.5 text-red-600" />}
+                      icon={<Trash2 className="h-3.5 w-3.5 text-[#C94A4A]" />}
+                      aria-label="Delete soil record"
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-4 gap-2 rounded-xl bg-[#EEF3EE] p-3 text-center text-xs dark:bg-[#152B22]">
-                  <div><p className="text-[#4B6358]">N</p><p className="font-bold">{r.nitrogen ?? "—"}</p></div>
-                  <div><p className="text-[#4B6358]">P</p><p className="font-bold">{r.phosphorus ?? "—"}</p></div>
-                  <div><p className="text-[#4B6358]">K</p><p className="font-bold">{r.potassium ?? "—"}</p></div>
-                  <div><p className="text-[#4B6358]">Org C%</p><p className="font-bold">{r.organicCarbonPct ?? "—"}</p></div>
+                <div className="grid grid-cols-4 gap-2 rounded-xl border border-[#E5E1D8] bg-[#FAF7F0] p-3 text-center text-xs dark:border-[#2C415A] dark:bg-[#0F1B2B]">
+                  <div>
+                    <p className="text-[#667085]">N</p>
+                    <p className="font-bold tabular-nums">{r.nitrogen ?? "Unknown"}</p>
+                  </div>
+                  <div>
+                    <p className="text-[#667085]">P</p>
+                    <p className="font-bold tabular-nums">{r.phosphorus ?? "Unknown"}</p>
+                  </div>
+                  <div>
+                    <p className="text-[#667085]">K</p>
+                    <p className="font-bold tabular-nums">{r.potassium ?? "Unknown"}</p>
+                  </div>
+                  <div>
+                    <p className="text-[#667085]">Org C%</p>
+                    <p className="font-bold tabular-nums">{r.organicCarbonPct ?? "Unknown"}</p>
+                  </div>
                 </div>
-                {r.observations && <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">{r.observations}</p>}
+                {r.observations && <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">{r.observations}</p>}
               </Card>
             ))}
           </div>
-        )
-      )}
+        ))}
 
       {tab === "observations" && (
         <div className="space-y-4">
-          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="flex items-start gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-[#17283D] dark:text-[#F5F1E8]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D99026]" />
             <span>
               Field observations logged here are self-recorded and NOT professionally verified diagnoses. Consult an
               approved agricultural expert before applying chemical treatments.
@@ -205,7 +246,7 @@ export function SoilIntelligencePage() {
             <EmptyState
               icon={<AlertTriangle className="h-6 w-6" />}
               title="No field observations logged"
-              description="Track pest sightings, leaf symptoms, disease outbreaks, and field health observations across your farm plots."
+              description="Track pest sightings, leaf symptoms, disease symptoms, and plot health observations."
               action={
                 <Button size="sm" variant="outline" onClick={() => setObsModal(true)} icon={<Plus className="h-4 w-4" />}>
                   Log First Observation
@@ -220,17 +261,17 @@ export function SoilIntelligencePage() {
                     <h3 className="font-bold">{o.title}</h3>
                     <div className="flex gap-1.5">
                       <Badge tone={o.severity === "HIGH" ? "red" : "amber"}>{o.severity}</Badge>
-                      <Badge tone={o.expertVerified ? "green" : "slate"}>
-                        {o.expertVerified ? "Expert Verified" : "Unverified Log"}
+                      <Badge tone={o.expertVerified ? "teal" : "slate"}>
+                        {o.expertVerified ? "Expert Verified" : "Self-Logged"}
                       </Badge>
                     </div>
                   </div>
-                  <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+                  <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
                     {o.observationType} • Observed {formatDate(o.observedAt)}
                   </p>
                   <p className="text-sm">{o.symptoms}</p>
                   {o.recommendedAction && (
-                    <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+                    <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
                       <strong>Action Note:</strong> {o.recommendedAction}
                     </p>
                   )}
@@ -246,7 +287,7 @@ export function SoilIntelligencePage() {
           <Card className="grid gap-4 sm:grid-cols-2">
             <Input label="Soil Type" value={suitSoil} onChange={(e) => setSuitSoil(e.target.value)} />
             <Input
-              label="Measured Soil pH (0 - 14)"
+              label="Known Soil pH (0 - 14)"
               type="number"
               step="0.1"
               min={0}
@@ -260,20 +301,20 @@ export function SoilIntelligencePage() {
             <Card className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <FlaskConical className="h-5 w-5 text-[#2A8C55]" />
+                  <Sprout className="h-5 w-5 text-[#F18B45]" />
                   <h2 className="text-lg font-bold">Reference Crops Compatible with pH {suitability.ph}</h2>
                 </div>
-                <Badge tone="amber">Advisory Only — Not Professionally Verified</Badge>
+                <Badge tone="amber">Advisory Only — Verify Local Conditions</Badge>
               </div>
-              <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">{suitability.uncertaintyDisclaimer}</p>
+              <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">{suitability.uncertaintyDisclaimer}</p>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {suitability.candidates.map((c) => (
-                  <div key={c.cropName} className="rounded-xl border border-[#DCE5DC] p-3.5 text-xs dark:border-[#203D31]">
+                  <div key={c.cropName} className="rounded-xl border border-[#E5E1D8] p-3.5 text-xs dark:border-[#2C415A]">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold">{c.cropName}</span>
-                      <Badge tone="green">pH {c.phRange}</Badge>
+                      <Badge tone="teal">pH {c.phRange}</Badge>
                     </div>
-                    <p className="mt-1 text-[#4B6358] dark:text-[#9EB7AB]">{c.seasonSuitability}</p>
+                    <p className="mt-1 text-[#667085] dark:text-[#A9B4C4]">{c.seasonSuitability}</p>
                     <p className="mt-2">{c.matchConfidenceNote}</p>
                   </div>
                 ))}
@@ -289,19 +330,18 @@ export function SoilIntelligencePage() {
             <Card key={k.id} className="space-y-2 text-sm">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-bold">{k.cropName}</h3>
-                <Badge tone="green">pH {k.idealPhRange}</Badge>
+                <Badge tone="teal">pH {k.idealPhRange}</Badge>
               </div>
               <p><strong>Soils:</strong> {k.suitableSoilTypes}</p>
               <p><strong>Irrigation:</strong> {k.irrigationSchedule}</p>
               <p><strong>Nutrients:</strong> {k.nutrientGuidance}</p>
-              <p><strong>Pests & Diseases:</strong> {k.commonPestsDiseases}</p>
+              <p><strong>Pests &amp; Diseases:</strong> {k.commonPestsDiseases}</p>
             </Card>
           ))}
         </div>
       )}
 
-      {/* Soil Modal */}
-      <Modal open={soilModal} onClose={() => setSoilModal(false)} title="Add Soil Test Record">
+      <Modal open={soilModal} onClose={() => setSoilModal(false)} title="Enter Manual Soil Readings">
         <form onSubmit={soilForm.handleSubmit((v) => createSoil.mutate(v))} className="space-y-4">
           <Select label="Farm" required {...soilForm.register("farmId", { required: true })}>
             <option value="">Select farm...</option>
@@ -316,27 +356,60 @@ export function SoilIntelligencePage() {
             <Input label="Soil pH" type="number" step="0.1" required {...soilForm.register("ph", { required: true })} />
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Input label="Nitrogen (kg/ha)" type="number" step="any" {...soilForm.register("nitrogen")} />
-            <Input label="Phosphorus (kg/ha)" type="number" step="any" {...soilForm.register("phosphorus")} />
-            <Input label="Potassium (kg/ha)" type="number" step="any" {...soilForm.register("potassium")} />
+            <Input label="Nitrogen (kg/ha, optional)" type="number" step="any" placeholder="Unknown" {...soilForm.register("nitrogen")} />
+            <Input label="Phosphorus (kg/ha, optional)" type="number" step="any" placeholder="Unknown" {...soilForm.register("phosphorus")} />
+            <Input label="Potassium (kg/ha, optional)" type="number" step="any" placeholder="Unknown" {...soilForm.register("potassium")} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Lab Name" {...soilForm.register("labName")} />
-            <Input label="Test Date" type="date" required {...soilForm.register("testDate", { required: true })} />
+            <Input label="Organic Carbon (%, optional)" type="number" step="0.01" placeholder="Unknown" {...soilForm.register("organicCarbonPct")} />
+            <Input label="Observation Date" type="date" required {...soilForm.register("testDate", { required: true })} />
           </div>
-          <Textarea label="Fertility Observations" {...soilForm.register("observations")} />
+          <Textarea label="Manual Field Soil Notes" {...soilForm.register("observations")} />
+          <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
+            Leave any unmeasured nutrient field empty—FarmWise keeps unknown readings explicitly unestimated.
+          </p>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setSoilModal(false)}>
               Cancel
             </Button>
-            <Button type="submit" loading={createSoil.isPending}>
-              Save Soil Record
+            <Button type="submit" variant="accent" loading={createSoil.isPending}>
+              Save Soil Readings
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* Observation Modal */}
+      <Modal open={Boolean(analyzeRecordId)} onClose={() => setAnalyzeRecordId(null)} title="Nutrient & Fertilizer Guidance">
+        {soilAssessment && (
+          <div className="space-y-3 text-xs">
+            <p className="text-sm font-bold">{soilAssessment.overallHealthSummary}</p>
+            <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#FAF7F0] p-3 dark:bg-[#0F1B2B] sm:grid-cols-3">
+              <div><span>pH:</span> <strong>{soilAssessment.phCategory}</strong></div>
+              <div><span>Nitrogen:</span> <strong>{soilAssessment.nitrogenStatus}</strong></div>
+              <div><span>Phosphorus:</span> <strong>{soilAssessment.phosphorusStatus}</strong></div>
+              <div><span>Potassium:</span> <strong>{soilAssessment.potassiumStatus}</strong></div>
+              <div><span>Org Carbon:</span> <strong>{soilAssessment.organicCarbonStatus}</strong></div>
+              <div><span>Salinity:</span> <strong>{soilAssessment.salinityStatus}</strong></div>
+            </div>
+            <div>
+              <p className="font-bold">Fertilizer Guidance (Based on Available Data)</p>
+              <ul className="mt-1 list-disc space-y-1 pl-4">
+                {soilAssessment.fertilizerGuidance.map((g) => <li key={g}>{g}</li>)}
+              </ul>
+            </div>
+            <div>
+              <p className="font-bold">Soil Improvement Actions</p>
+              <ul className="mt-1 list-disc space-y-1 pl-4">
+                {soilAssessment.soilImprovementActions.map((a) => <li key={a}>{a}</li>)}
+              </ul>
+            </div>
+            <p className="rounded-lg bg-amber-500/10 p-2 text-[#17283D] dark:text-[#F5F1E8]">
+              {soilAssessment.disclaimer}
+            </p>
+          </div>
+        )}
+      </Modal>
+
       <Modal open={obsModal} onClose={() => setObsModal(false)} title="Log Crop Health / Pest Observation">
         <form onSubmit={obsForm.handleSubmit((v) => createObs.mutate(v))} className="space-y-4">
           <Select label="Farm" required {...obsForm.register("farmId", { required: true })}>
@@ -376,7 +449,7 @@ export function SoilIntelligencePage() {
             <Button variant="outline" onClick={() => setObsModal(false)}>
               Cancel
             </Button>
-            <Button type="submit" loading={createObs.isPending}>
+            <Button type="submit" variant="accent" loading={createObs.isPending}>
               Save Observation
             </Button>
           </div>

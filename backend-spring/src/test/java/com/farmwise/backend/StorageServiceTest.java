@@ -127,16 +127,16 @@ class StorageServiceTest {
     @Test
     void successfulUploadWithS3ProviderWhenConfigured() {
         MockMultipartFile validFile = new MockMultipartFile(
-                "file", "soil_report.pdf", "application/pdf", new byte[]{10, 20, 30});
+                "file", "farm_document.pdf", "application/pdf", new byte[]{10, 20, 30});
 
         when(storageProvider.isConfigured()).thenReturn(true);
-        when(storageProvider.upload(any(), any())).thenReturn("https://s3.example.com/soil_report.pdf");
+        when(storageProvider.upload(any(), any())).thenReturn("https://s3.example.com/farm_document.pdf");
         when(repository.save(any(FileObjectEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         FileObjectDto dto = storageService.upload(validFile, "DOCUMENT", null);
 
         assertNotNull(dto);
-        assertEquals("https://s3.example.com/soil_report.pdf", dto.publicUrl());
+        assertEquals("https://s3.example.com/farm_document.pdf", dto.publicUrl());
         verify(storageProvider, times(1)).upload(any(), any());
     }
 }

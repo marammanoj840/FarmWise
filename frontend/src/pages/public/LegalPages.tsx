@@ -5,7 +5,7 @@ export function PrivacyPage() {
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-14 sm:px-6 lg:px-8">
       <Badge tone="green">Legal & Privacy</Badge>
       <h1 className="font-display text-4xl font-bold">Privacy Policy</h1>
-      <Card className="space-y-4 text-sm leading-relaxed text-[#355245] dark:text-[#B9CFC3]">
+      <Card className="space-y-4 text-sm leading-relaxed text-[#475467] dark:text-[#CBD5E1]">
         <p>
           <strong>1. Ownership of Farm & Financial Data:</strong> FarmWise treats your farm holdings, crop records,
           soil tests, inventory logs, expenses, and income entries as strictly private data accessible only to your
@@ -34,7 +34,7 @@ export function TermsPage() {
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-14 sm:px-6 lg:px-8">
       <Badge tone="green">Legal & Terms</Badge>
       <h1 className="font-display text-4xl font-bold">Terms and Conditions</h1>
-      <Card className="space-y-4 text-sm leading-relaxed text-[#355245] dark:text-[#B9CFC3]">
+      <Card className="space-y-4 text-sm leading-relaxed text-[#475467] dark:text-[#CBD5E1]">
         <p>
           <strong>1. Agricultural Advisory Disclaimer:</strong> Soil suitability indicators, crop knowledge base guides,
           and AI assistant replies are provided strictly for informational decision support. They do not constitute a

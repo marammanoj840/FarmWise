@@ -64,7 +64,7 @@ export function AssistantPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Agricultural Assistant</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Ask cultivation, irrigation, fertilizer, and pest management questions grounded in your authorized farm records.
           </p>
         </div>
@@ -116,18 +116,18 @@ export function AssistantPage() {
                 onClick={() => setSelectedConvId(c.id)}
                 className={`w-full rounded-xl border p-3 text-left text-xs transition ${
                   selectedConvId === c.id
-                    ? "border-[#10402E] bg-[#EEF3EE] dark:border-[#4FD085] dark:bg-[#173026]"
-                    : "border-[#DCE5DC] hover:bg-[#F7FAF7] dark:border-[#203D31] dark:hover:bg-[#132920]"
+                    ? "border-[#17283D] bg-[#F5F1E8] dark:border-[#F18B45] dark:bg-[#263B53]"
+                    : "border-[#E5E1D8] hover:bg-[#FAF7F0] dark:border-[#2C415A] dark:hover:bg-[#263B53]"
                 }`}
               >
                 <p className="truncate font-semibold">{c.title}</p>
-                <p className="mt-1 text-[11px] text-[#4B6358] dark:text-[#9EB7AB]">
+                <p className="mt-1 text-[11px] text-[#667085] dark:text-[#A9B4C4]">
                   {c.providerName} • {formatDateTime(c.updatedAt)}
                 </p>
               </button>
             ))}
             {(!conversations || conversations.length === 0) && (
-              <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">No saved conversations yet.</p>
+              <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">No saved conversations yet.</p>
             )}
           </div>
         </Card>
@@ -137,11 +137,11 @@ export function AssistantPage() {
           <div className="flex-1 space-y-4 overflow-y-auto pr-1">
             {!selectedConvId || !messages || messages.length === 0 ? (
               <div className="space-y-4 py-6">
-                <div className="flex items-center gap-2 text-[#10402E] dark:text-[#4FD085]">
+                <div className="flex items-center gap-2 text-[#17283D] dark:text-[#F18B45]">
                   <Bot className="h-6 w-6" />
                   <h3 className="text-lg font-bold">Start an Agronomic Conversation</h3>
                 </div>
-                <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+                <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
                   Select one of your farms on the left to share soil, crop, and weather context, or click a quick question below:
                 </p>
                 <div className="grid gap-2.5 sm:grid-cols-2">
@@ -150,7 +150,7 @@ export function AssistantPage() {
                       key={prompt}
                       type="button"
                       onClick={() => askMutation.mutate(prompt)}
-                      className="rounded-xl border border-[#DCE5DC] bg-[#FBFBF8] p-3 text-left text-xs font-medium hover:border-[#2A8C55] dark:border-[#244337] dark:bg-[#0D1E17]"
+                      className="rounded-xl border border-[#E5E1D8] bg-[#FAF7F0] p-3 text-left text-xs font-medium hover:border-[#F18B45] dark:border-[#2C415A] dark:bg-[#0F1B2B]"
                     >
                       {prompt}
                     </button>
@@ -166,8 +166,8 @@ export function AssistantPage() {
                   <div
                     className={`max-w-[85%] rounded-2xl p-4 text-sm ${
                       m.senderRole === "USER"
-                        ? "bg-[#10402E] text-white dark:bg-[#2A8C55]"
-                        : "border border-[#DCE5DC] bg-[#F7FAF7] text-[#11211B] dark:border-[#244337] dark:bg-[#132920] dark:text-[#EEF4F0]"
+                        ? "bg-[#17283D] text-white dark:bg-[#F18B45]"
+                        : "border border-[#E5E1D8] bg-[#F5F1E8] text-[#17283D] dark:border-[#2C415A] dark:bg-[#263B53] dark:text-[#F5F1E8]"
                     }`}
                   >
                     <div className="mb-1 flex items-center gap-2 text-[11px] opacity-80">
@@ -192,13 +192,13 @@ export function AssistantPage() {
             )}
           </div>
 
-          <form onSubmit={handleSend} className="mt-4 flex gap-2.5 border-t border-[#DCE5DC] pt-4 dark:border-[#203D31]">
+          <form onSubmit={handleSend} className="mt-4 flex gap-2.5 border-t border-[#E5E1D8] pt-4 dark:border-[#2C415A]">
             <input
               type="text"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ask about crop stages, irrigation, fertilizers, or pest observations..."
-              className="min-h-11 flex-1 rounded-xl border border-[#C9D6CA] bg-white px-4 text-sm focus:border-[#2A8C55] focus:outline-none dark:border-[#244337] dark:bg-[#0D1E17]"
+              className="min-h-11 flex-1 rounded-xl border border-[#E5E1D8] bg-white px-4 text-sm focus:border-[#F18B45] focus:outline-none dark:border-[#2C415A] dark:bg-[#0F1B2B]"
             />
             <Button type="submit" loading={askMutation.isPending} icon={<Send className="h-4 w-4" />}>
               Send

@@ -54,7 +54,7 @@ export function NotificationsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Notifications & Alerts</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Stay updated on cultivation tasks, low-stock thresholds, weather warnings, orders, and expert replies.
           </p>
         </div>
@@ -86,7 +86,7 @@ export function NotificationsPage() {
                 key={n.id}
                 padding="p-4"
                 className={`flex items-start justify-between gap-3 ${
-                  !n.read ? "border-l-4 border-l-[#2A8C55]" : "opacity-80"
+                  !n.read ? "border-l-4 border-l-[#F18B45]" : "opacity-80"
                 }`}
               >
                 <div>
@@ -94,8 +94,8 @@ export function NotificationsPage() {
                     <span className="font-bold">{n.title}</span>
                     <Badge tone={n.read ? "slate" : "green"}>{n.notificationType}</Badge>
                   </div>
-                  <p className="mt-1 text-sm text-[#355245] dark:text-[#B9CFC3]">{n.message}</p>
-                  <p className="mt-1 text-xs text-[#4B6358] dark:text-[#9EB7AB]">{formatDateTime(n.createdAt)}</p>
+                  <p className="mt-1 text-sm text-[#475467] dark:text-[#CBD5E1]">{n.message}</p>
+                  <p className="mt-1 text-xs text-[#667085] dark:text-[#A9B4C4]">{formatDateTime(n.createdAt)}</p>
                 </div>
                 {!n.read && (
                   <Button size="sm" variant="ghost" onClick={() => markRead.mutate(n.id)} icon={<Check className="h-4 w-4" />}>
@@ -127,12 +127,12 @@ export function NotificationsPage() {
                     type="checkbox"
                     checked={Boolean((prefs as unknown as Record<string, boolean>)[item.key])}
                     onChange={(e) => updatePref.mutate({ [item.key]: e.target.checked })}
-                    className="h-4 w-4 accent-[#10402E]"
+                    className="h-4 w-4 accent-[#17283D]"
                   />
                 </label>
               ))}
               {(!prefs.emailProviderConfigured || !prefs.smsProviderConfigured) && (
-                <div className="flex items-start gap-2 rounded-xl bg-[#EEF3EE] p-3 text-xs text-[#4B6358] dark:bg-[#152B22] dark:text-[#9EB7AB]">
+                <div className="flex items-start gap-2 rounded-xl bg-[#F5F1E8] p-3 text-xs text-[#667085] dark:bg-[#263B53] dark:text-[#A9B4C4]">
                   <Info className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
                     Email SMTP: {prefs.emailProviderConfigured ? "Configured" : "Log adapter only"} • SMS Gateway:{" "}

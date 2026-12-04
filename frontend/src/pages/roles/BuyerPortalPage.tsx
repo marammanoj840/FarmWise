@@ -50,15 +50,28 @@ export function BuyerPortalPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold">Buyer & Market Procurement Portal</h1>
-          <p className="text-sm text-[#4B6358] dark:text-[#9EB7AB]">
+          <p className="text-sm text-[#667085] dark:text-[#A9B4C4]">
             Browse farmer produce lots, submit bulk inquiries, or order inputs from the marketplace.
           </p>
         </div>
-        <Link to="/app/marketplace">
-          <Button variant="secondary" icon={<ShoppingBag className="h-4 w-4" />}>
-            Open Input Marketplace & Orders
-          </Button>
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/marketplace">
+            <Button variant="outline">Explore Verified Marketplace</Button>
+          </Link>
+          <Link to="/app/marketplace?cart=1">
+            <Button variant="outline" icon={<ShoppingBag className="h-4 w-4" />}>
+              Cart &amp; Checkout
+            </Button>
+          </Link>
+          <Link to="/app/marketplace?tab=orders">
+            <Button variant="secondary" icon={<ShoppingBag className="h-4 w-4" />}>
+              My Orders &amp; Tracking
+            </Button>
+          </Link>
+          <Link to="/app/support">
+            <Button variant="outline">Support & Disputes</Button>
+          </Link>
+        </div>
       </div>
 
       <Input
@@ -77,16 +90,16 @@ export function BuyerPortalPage() {
                     <h2 className="font-bold">
                       {l.cropName} {l.variety ? `(${l.variety})` : ""}
                     </h2>
-                    <p className="text-xs text-[#4B6358] dark:text-[#9EB7AB]">
+                    <p className="text-xs text-[#667085] dark:text-[#A9B4C4]">
                       {l.farmerName} • {l.location}
                     </p>
                   </div>
                   <Badge tone="green">{l.qualityGrade}</Badge>
                 </div>
-                <p className="mt-2 text-sm font-bold text-[#10402E] dark:text-[#56CF88]">
+                <p className="mt-2 text-sm font-bold text-[#17283D] dark:text-[#F18B45]">
                   {formatCurrencyINR(l.expectedPriceInr)} / {l.unit.toLowerCase()} • {l.quantity} {l.unit}
                 </p>
-                {l.qualityNotes && <p className="mt-1 text-xs text-[#4B6358] dark:text-[#9EB7AB]">{l.qualityNotes}</p>}
+                {l.qualityNotes && <p className="mt-1 text-xs text-[#667085] dark:text-[#A9B4C4]">{l.qualityNotes}</p>}
               </div>
               <Button size="sm" onClick={() => setInquiryTarget(l)} icon={<Wheat className="h-4 w-4" />}>
                 Submit Procurement Inquiry
@@ -98,16 +111,16 @@ export function BuyerPortalPage() {
         <Card className="h-fit space-y-3 lg:col-span-4">
           <h2 className="text-lg font-bold">My Submitted Inquiries</h2>
           {(myInquiries || []).map((inq) => (
-            <div key={inq.id} className="rounded-xl border border-[#DCE5DC] p-3 text-xs dark:border-[#203D31]">
+            <div key={inq.id} className="rounded-xl border border-[#E5E1D8] p-3 text-xs dark:border-[#2C415A]">
               <div className="flex items-center justify-between">
                 <span className="font-bold">{inq.cropName}</span>
                 <Badge tone={inq.status === "ACCEPTED" ? "green" : "amber"}>{inq.status}</Badge>
               </div>
-              <p className="mt-1 text-[#4B6358] dark:text-[#9EB7AB]">
+              <p className="mt-1 text-[#667085] dark:text-[#A9B4C4]">
                 Qty: {inq.requestedQuantity} • {formatDate(inq.createdAt)}
               </p>
               {inq.farmerReply && (
-                <p className="mt-2 rounded-lg bg-[#EEF3EE] p-2 dark:bg-[#152B22]">
+                <p className="mt-2 rounded-lg bg-[#F5F1E8] p-2 dark:bg-[#263B53]">
                   <strong>Farmer Reply:</strong> {inq.farmerReply}
                 </p>
               )}

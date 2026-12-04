@@ -72,4 +72,11 @@ public final class AdminDtos {
             boolean configured,
             String statusNote) {
     }
+
+    public record CategoryUpsertRequest(
+            @NotBlank @Size(max = 80) String name,
+            @Size(max = 500) String description,
+            @Size(max = 48) String iconName,
+            Boolean active) {
+    }
 }

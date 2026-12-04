@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 
-type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger";
+type Variant = "primary" | "accent" | "secondary" | "outline" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -13,20 +13,22 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   primary:
-    "bg-[#10402E] text-white hover:bg-[#17573F] focus-visible:ring-[#2A8C55] dark:bg-[#2A8C55] dark:hover:bg-[#36A264]",
+    "bg-[#17283D] text-white hover:bg-[#263B53] focus-visible:ring-[#F18B45] dark:bg-[#F18B45] dark:text-[#17283D] dark:hover:bg-[#F59C60]",
+  accent:
+    "bg-[#F18B45] text-[#17283D] hover:bg-[#DF7932] focus-visible:ring-[#17283D] dark:bg-[#F18B45] dark:text-[#17283D] dark:hover:bg-[#F59C60]",
   secondary:
-    "bg-[#EEF3EE] text-[#10402E] hover:bg-[#DFECE0] focus-visible:ring-[#2A8C55] dark:bg-[#173026] dark:text-[#E5F2EA] dark:hover:bg-[#1F4133]",
+    "bg-[#EFEAE0] text-[#17283D] hover:bg-[#E5E1D8] focus-visible:ring-[#17283D] dark:bg-[#263B53] dark:text-[#F5F1E8] dark:hover:bg-[#314A68]",
   outline:
-    "border border-[#C9D6CA] bg-transparent text-[#11211B] hover:bg-[#EEF3EE] focus-visible:ring-[#2A8C55] dark:border-[#254538] dark:text-[#E5F2EA] dark:hover:bg-[#152B22]",
+    "border border-[#E5E1D8] bg-white/80 text-[#17283D] hover:bg-[#EFEAE0] focus-visible:ring-[#F18B45] dark:border-[#2C415A] dark:bg-[#17283D] dark:text-[#F5F1E8] dark:hover:bg-[#263B53]",
   ghost:
-    "bg-transparent text-[#11211B] hover:bg-[#EEF3EE] focus-visible:ring-[#2A8C55] dark:text-[#DDEAE2] dark:hover:bg-[#152B22]",
+    "bg-transparent text-[#17283D] hover:bg-[#EFEAE0] focus-visible:ring-[#F18B45] dark:text-[#F5F1E8] dark:hover:bg-[#263B53]",
   danger:
-    "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500 dark:bg-red-600 dark:hover:bg-red-500",
+    "bg-[#C94A4A] text-white hover:bg-[#B23B3B] focus-visible:ring-[#C94A4A] dark:bg-[#C94A4A] dark:hover:bg-[#D95C5C]",
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
-  sm: "min-h-9 px-3 py-1.5 text-xs gap-1.5",
-  md: "min-h-11 px-4 py-2.5 text-sm gap-2",
+  sm: "min-h-9 px-3.5 py-1.5 text-xs gap-1.5",
+  md: "min-h-11 px-4.5 py-2.5 text-sm gap-2",
   lg: "min-h-12 px-6 py-3 text-base gap-2.5",
 };
 
